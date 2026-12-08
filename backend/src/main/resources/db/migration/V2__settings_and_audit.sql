@@ -1,25 +1,25 @@
--- Runtime settings: a row exists only when an admin changed the default (see Setting.kt).
+-- Runtime settings: a row exists only when the default was changed (see Setting.kt).
 create table app_settings (
-    key        varchar(100) primary key,
-    value      text        not null,
-    updated_at timestamptz not null,
-    updated_by uuid
-);
+    key        text primary key,
+    value      text    not null,
+    updated_at integer not null,
+    updated_by text
+) strict;
 
--- Append-only audit trail. No foreign keys: history must survive user deletion.
+-- Append-only audit trail. No foreign keys: history must survive deletions.
 create table audit_events (
-    id           uuid primary key,
-    occurred_at  timestamptz not null,
-    actor_id     uuid,
-    actor_email  varchar(254),
-    action       varchar(64) not null,
-    target_type  varchar(32),
-    target_id    varchar(64),
-    target_label varchar(254),
-    ip_address   varchar(64),
+    id           text primary key,
+    occurred_at  integer not null,
+    actor_id     text,
+    actor_email  text,
+    action       text    not null,
+    target_type  text,
+    target_id    text,
+    target_label text,
+    ip_address   text,
     details      text,
-    version      bigint      not null default 0
-);
+    version      integer not null default 0
+) strict;
 
 create index idx_audit_events_occurred on audit_events (occurred_at desc);
 create index idx_audit_events_action on audit_events (action);

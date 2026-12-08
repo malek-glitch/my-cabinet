@@ -49,11 +49,7 @@ class RateLimitInterceptor(private val props: AppProperties) : HandlerIntercepto
     companion object {
         val DEFAULT_POLICIES = mapOf(
             "login" to Policy(10, Duration.ofMinutes(1)),
-            "register" to Policy(10, Duration.ofMinutes(10)),
             "refresh" to Policy(60, Duration.ofMinutes(1)),
-            "email" to Policy(5, Duration.ofMinutes(15)),
-            "google" to Policy(20, Duration.ofMinutes(1)),
-            "upload" to Policy(20, Duration.ofMinutes(10)),
         )
     }
 }

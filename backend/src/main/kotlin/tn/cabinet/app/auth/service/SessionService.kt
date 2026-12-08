@@ -17,10 +17,10 @@ import tn.cabinet.app.shared.error.UnauthorizedException
 import tn.cabinet.app.shared.security.Secrets
 import tn.cabinet.app.shared.security.UserSecurityStateCache
 import tn.cabinet.app.shared.web.ClientContext
+import tn.cabinet.app.user.dto.MeResponse
 import tn.cabinet.app.user.dto.SessionResponse
 import tn.cabinet.app.user.model.User
 import tn.cabinet.app.user.repository.UserRepository
-import tn.cabinet.app.user.service.UserMapper
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -39,7 +39,6 @@ class SessionService(
     private val refreshTokens: RefreshTokenRepository,
     private val users: UserRepository,
     private val tokens: TokenService,
-    private val mapper: UserMapper,
     private val audit: AuditService,
     private val stateCache: UserSecurityStateCache,
     private val props: AppProperties,
@@ -140,7 +139,7 @@ class SessionService(
             accessTokenExpiresAt = access.expiresAt,
             refreshToken = raw,
             refreshTokenExpiresAt = session.expiresAt,
-            user = mapper.toMe(user),
+            user = MeResponse.of(user),
         )
     }
 

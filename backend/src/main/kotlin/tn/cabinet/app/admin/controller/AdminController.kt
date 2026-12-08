@@ -11,10 +11,8 @@ import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import tn.cabinet.app.admin.dto.AdminSettingResponse
-import tn.cabinet.app.admin.dto.AdminStats
 import tn.cabinet.app.admin.dto.AuditEventResponse
 import tn.cabinet.app.admin.dto.UpdateSettingRequest
-import tn.cabinet.app.admin.service.AdminUserService
 import tn.cabinet.app.audit.AuditService
 import tn.cabinet.app.settings.SettingView
 import tn.cabinet.app.settings.SettingsService
@@ -27,14 +25,10 @@ import tn.cabinet.app.user.service.UserService
 @RequestMapping("/api/v1/admin")
 @Tag(name = "Admin")
 class AdminController(
-    private val admin: AdminUserService,
     private val settings: SettingsService,
     private val audit: AuditService,
     private val users: UserService,
 ) {
-    @GetMapping("/stats")
-    fun stats(): AdminStats = admin.stats()
-
     @GetMapping("/settings")
     fun settings(): List<AdminSettingResponse> = settings.all().map(::toResponse)
 

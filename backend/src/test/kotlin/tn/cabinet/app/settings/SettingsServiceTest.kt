@@ -24,7 +24,7 @@ class SettingsServiceTest {
     private val clock = Clock.fixed(Instant.parse("2026-01-01T00:00:00Z"), ZoneOffset.UTC)
     private val service = SettingsService(repository, audit, clock)
     private val admin = User(email = "admin@my-cabinet.test", fullName = "Admin")
-    private val registration = Setting.REGISTRATION_ENABLED
+    private val registration = Setting.PRINT_SHOW_AGE
 
     @Test
     fun `a missing row means the default`() {
@@ -69,7 +69,7 @@ class SettingsServiceTest {
     fun `client-visible settings are typed`() {
         every { repository.findById(any()) } returns Optional.empty()
         val visible = service.clientVisible()
-        assertEquals(true, visible["auth.registrationEnabled"])
-        assertEquals("", visible["app.announcement"])
+        assertEquals(true, visible["print.showAge"])
+        assertEquals(15, visible["security.idleLockMinutes"])
     }
 }

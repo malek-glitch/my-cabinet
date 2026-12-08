@@ -35,22 +35,18 @@ class ErrorContractIntegrationTest : IntegrationTest() {
         getAuthed("/api/v1/public/config", "stale-token").andExpect {
             status { isOk() }
             jsonPath("$.appName") { value("My Cabinet") }
-            jsonPath("$.googleClientId") { value("test-google-client-id") }
-            jsonPath("$.locales.length()") { value(3) }
-            jsonPath("$.settings['auth.registrationEnabled']") { value(true) }
+            jsonPath("$.settings['security.idleLockMinutes']") { value(15) }
         }
     }
 
     @Test
     fun `validation errors are 422 with a code per field`() {
-        postJson("/api/v1/auth/register", mapOf("email" to "not-an-email", "password" to "short", "fullName" to "", "locale" to "de"))
+        postJson("/api/v1/auth/login", mapOf("email" to "not-an-email", "password" to ""))
             .andExpect {
                 status { isEqualTo(422) }
                 jsonPath("$.code") { value("request.validation") }
                 jsonPath("$.fields.email.code") { value("Email") }
-                jsonPath("$.fields.password.code") { value("ValidPassword") }
-                jsonPath("$.fields.fullName.code") { value("NotBlank") }
-                jsonPath("$.fields.locale.code") { value("SupportedLocale") }
+                jsonPath("$.fields.password.code") { value("NotBlank") }
             }
     }
 
@@ -79,16 +75,6 @@ class ErrorContractIntegrationTest : IntegrationTest() {
         getAuthed("/api/v1/does-not-exist", session.accessToken).andExpect {
             status { isNotFound() }
             jsonPath("$.code") { value("request.not_found") }
-        }
-    }
-
-    @Test
-    fun `users cannot reach admin endpoints`() {
-        val session = signUp()
-        getAuthed("/api/v1/admin/users", session.accessToken).andExpect {
-            status { isForbidden() }
-            content { contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON) }
-            jsonPath("$.code") { value("auth.forbidden") }
         }
     }
 

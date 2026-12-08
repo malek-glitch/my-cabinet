@@ -10,44 +10,30 @@ import org.hibernate.annotations.UpdateTimestamp
 import tn.cabinet.app.shared.persistence.BaseEntity
 import java.time.Instant
 
+/** The dentist's account. Created at startup from ADMIN_EMAIL / ADMIN_PASSWORD (see AdminBootstrap). */
 @Entity
 @Table(name = "users")
 class User(
-    /** citext: unique and compared case-insensitively by Postgres. Still normalised to lower case on input. */
-    @Column(name = "email", nullable = false, unique = true, columnDefinition = "citext")
+    /** Unique and compared case-insensitively (`collate nocase`). Still normalised to lower case on input. */
+    @Column(name = "email", nullable = false, unique = true)
     var email: String,
 
     @Column(name = "full_name", nullable = false, length = 120)
     var fullName: String,
 
-    /** Null for accounts that only sign in with Google, or invited users who haven't set one yet. */
     @Column(name = "password_hash")
     var passwordHash: String? = null,
 
     @Enumerated(EnumType.STRING)
     @Column(name = "role", nullable = false, length = 20)
-    var role: Role = Role.USER,
-
-    /** Preferred language (fr/en/ar): picks the email templates and is synced from the UI. */
-    @Column(name = "locale", nullable = false, length = 8)
-    var locale: String = "fr",
+    var role: Role = Role.ADMIN,
 
     @Column(name = "enabled", nullable = false)
     var enabled: Boolean = true,
 
-    @Column(name = "email_verified_at")
-    var emailVerifiedAt: Instant? = null,
-
-    @Column(name = "google_sub", unique = true)
-    var googleSub: String? = null,
-
-    /** Object-storage key of the avatar (only when storage is enabled). */
-    @Column(name = "avatar_key", length = 512)
-    var avatarKey: String? = null,
-
     /**
      * Embedded in access tokens as `sv`. Bumping it makes every outstanding access token
-     * fail validation within ~30s (role change, disable, password change, "log out everywhere").
+     * fail validation within ~30s (password change, password reset, "log out everywhere").
      */
     @Column(name = "security_version", nullable = false)
     var securityVersion: Int = 0,
@@ -63,9 +49,6 @@ class User(
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = Instant.now()
-
-    val emailVerified: Boolean get() = emailVerifiedAt != null
-    val hasPassword: Boolean get() = passwordHash != null
 
     fun bumpSecurityVersion() {
         securityVersion += 1

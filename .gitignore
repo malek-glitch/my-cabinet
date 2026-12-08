@@ -30,3 +30,6 @@ backups/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# SQLite database (dev)
+backend/data/

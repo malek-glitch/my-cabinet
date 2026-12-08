@@ -4,7 +4,6 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Size
 import org.springframework.boot.context.properties.ConfigurationProperties
-import org.springframework.util.unit.DataSize
 import org.springframework.validation.annotation.Validated
 import java.time.Duration
 
@@ -17,14 +16,9 @@ import java.time.Duration
 @ConfigurationProperties(prefix = "app")
 data class AppProperties(
     @field:NotBlank val name: String = "My Cabinet",
-    /** Public URL of the web app. Used to build links in emails. */
-    @field:NotBlank val frontendUrl: String = "http://localhost:5173",
     @field:Valid val auth: Auth = Auth(),
-    @field:Valid val mail: Mail = Mail(),
     val cors: Cors = Cors(),
-    val google: Google = Google(),
     val admin: Admin = Admin(),
-    val storage: Storage = Storage(),
     val rateLimit: RateLimit = RateLimit(),
     val audit: Audit = Audit(),
 ) {
@@ -38,16 +32,6 @@ data class AppProperties(
         val refreshTokenTtl: Duration = Duration.ofDays(30),
         /** A rotated refresh token may be replayed this long before it counts as theft (two tabs racing). */
         val refreshReuseGrace: Duration = Duration.ofSeconds(10),
-        val requireVerifiedEmail: Boolean = true,
-        val emailVerificationTtl: Duration = Duration.ofHours(48),
-        val passwordResetTtl: Duration = Duration.ofHours(1),
-        val invitationTtl: Duration = Duration.ofDays(7),
-    )
-
-    data class Mail(
-        @field:NotBlank val from: String = "My Cabinet <no-reply@my-cabinet.local>",
-        /** false sends inline on the calling thread (tests); true hands mail to a small background pool. */
-        val async: Boolean = true,
     )
 
     data class Cors(
@@ -55,25 +39,8 @@ data class AppProperties(
         val allowedOrigins: List<String> = emptyList(),
     )
 
-    data class Google(val clientId: String = "") {
-        val enabled: Boolean get() = clientId.isNotBlank()
-    }
-
-    /** First-admin bootstrap: applied only while no ADMIN exists. */
-    data class Admin(val email: String = "", val password: String = "")
-
-    data class Storage(
-        val enabled: Boolean = false,
-        val endpoint: String = "",
-        val region: String = "us-east-1",
-        val bucket: String = "my-cabinet",
-        val accessKey: String = "",
-        val secretKey: String = "",
-        /** Empty: files are streamed through the API (`/api/v1/files/public/...`). Set it to serve them from a CDN or public bucket. */
-        val publicBaseUrl: String = "",
-        val createBucket: Boolean = true,
-        val maxAvatarSize: DataSize = DataSize.ofMegabytes(5),
-    )
+    /** The dentist's account, created at first startup only (AdminBootstrap). */
+    data class Admin(val email: String = "", val password: String = "", val fullName: String = "")
 
     data class RateLimit(
         val enabled: Boolean = true,

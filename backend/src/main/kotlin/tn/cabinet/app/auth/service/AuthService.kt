@@ -5,25 +5,11 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import tn.cabinet.app.audit.AuditActions
 import tn.cabinet.app.audit.AuditService
-import tn.cabinet.app.auth.dto.GoogleLoginRequest
 import tn.cabinet.app.auth.dto.LoginRequest
-import tn.cabinet.app.auth.dto.RegisterRequest
-import tn.cabinet.app.auth.dto.RegisterResponse
-import tn.cabinet.app.auth.dto.ResetPasswordRequest
 import tn.cabinet.app.auth.dto.TokenResponse
-import tn.cabinet.app.auth.model.TokenPurpose
-import tn.cabinet.app.mail.AccountMailer
-import tn.cabinet.app.settings.Setting
-import tn.cabinet.app.settings.SettingsService
-import tn.cabinet.app.shared.config.AppProperties
-import tn.cabinet.app.shared.error.BadRequestException
-import tn.cabinet.app.shared.error.ConflictException
 import tn.cabinet.app.shared.error.ForbiddenException
 import tn.cabinet.app.shared.error.UnauthorizedException
-import tn.cabinet.app.shared.i18n.SupportedLocales
-import tn.cabinet.app.shared.security.UserSecurityStateCache
 import tn.cabinet.app.shared.web.ClientContext
-import tn.cabinet.app.user.model.User
 import tn.cabinet.app.user.repository.UserRepository
 import java.time.Clock
 
@@ -32,39 +18,11 @@ class AuthService(
     private val users: UserRepository,
     private val passwordEncoder: PasswordEncoder,
     private val sessions: SessionService,
-    private val userTokens: UserTokenService,
-    private val google: GoogleTokenVerifier,
-    private val mailer: AccountMailer,
-    private val settings: SettingsService,
     private val audit: AuditService,
-    private val stateCache: UserSecurityStateCache,
-    private val props: AppProperties,
     private val clock: Clock,
 ) {
     /** Compared against when the email is unknown, so "no such user" costs as much as "wrong password". */
     private val dummyHash by lazy { passwordEncoder.encode("my-cabinet-timing-equaliser")!! }
-
-    @Transactional
-    fun register(request: RegisterRequest, ctx: ClientContext): RegisterResponse {
-        requireRegistrationOpen()
-        val email = normalizeEmail(request.email)
-        if (users.existsByEmail(email)) throw ConflictException("auth.email_taken", "An account with this email already exists")
-        val user = users.save(
-            User(
-                email = email,
-                fullName = request.fullName.trim(),
-                passwordHash = passwordEncoder.encode(request.password),
-                locale = SupportedLocales.normalize(request.locale),
-            ),
-        )
-        audit.record(AuditActions.USER_REGISTERED, actor = user, target = user, ctx = ctx)
-        mailer.verifyEmail(user, userTokens.issue(user.id, TokenPurpose.EMAIL_VERIFICATION))
-        return if (props.auth.requireVerifiedEmail) {
-            RegisterResponse(verificationRequired = true, session = null)
-        } else {
-            RegisterResponse(verificationRequired = false, session = sessions.startSession(user, ctx))
-        }
-    }
 
     @Transactional
     fun login(request: LoginRequest, ctx: ClientContext): TokenResponse {
@@ -74,114 +32,20 @@ class AuthService(
             passwordEncoder.matches(request.password, dummyHash)
             throw invalidCredentials()
         }
-        if (!passwordEncoder.matches(request.password, hash)) throw invalidCredentials()
-        if (!user.enabled) throw ForbiddenException("auth.account_disabled", "This account has been disabled")
-        if (props.auth.requireVerifiedEmail && !user.emailVerified) {
-            throw ForbiddenException("auth.email_not_verified", "Please confirm your email address first")
+        if (!passwordEncoder.matches(request.password, hash)) {
+            audit.recordIndependently(AuditActions.USER_LOGIN_FAILED, target = user, ctx = ctx)
+            throw invalidCredentials()
         }
+        if (!user.enabled) throw ForbiddenException("auth.account_disabled", "This account has been disabled")
         if (passwordEncoder.upgradeEncoding(hash)) user.passwordHash = passwordEncoder.encode(request.password)
         user.lastLoginAt = clock.instant()
-        audit.record(AuditActions.USER_LOGGED_IN, actor = user, ctx = ctx, details = mapOf("method" to "password"))
+        audit.record(AuditActions.USER_LOGGED_IN, actor = user, ctx = ctx)
         return sessions.startSession(user, ctx)
     }
 
     fun refresh(refreshToken: String, ctx: ClientContext): TokenResponse = sessions.refresh(refreshToken, ctx)
 
     fun logout(refreshToken: String) = sessions.revokeByRefreshToken(refreshToken, "logout")
-
-    /**
-     * Signs in with a Google ID token, creating or linking the account.
-     *
-     * Linking to an existing account whose email was never verified would let whoever
-     * registered that address with a password keep access (a "pre-account takeover").
-     * Google proves ownership, so in that case the unverified password is wiped and the
-     * account's sessions are revoked before linking.
-     */
-    @Transactional
-    fun loginWithGoogle(request: GoogleLoginRequest, ctx: ClientContext): TokenResponse {
-        if (!props.google.enabled) throw BadRequestException("auth.google_disabled", "Google sign-in is not enabled")
-        val identity = google.verify(request.idToken)
-        if (!identity.emailVerified) throw UnauthorizedException("auth.google_email_unverified", "Your Google email address is not verified")
-        val now = clock.instant()
-
-        val user = users.findByGoogleSub(identity.subject) ?: users.findByEmail(normalizeEmail(identity.email))?.also { existing ->
-            if (!existing.emailVerified) {
-                existing.passwordHash = null
-                existing.emailVerifiedAt = now
-                existing.bumpSecurityVersion()
-                sessions.revokeAll(existing.id, "google_link")
-            }
-            existing.googleSub = identity.subject
-            audit.record(AuditActions.USER_GOOGLE_LINKED, actor = existing, target = existing, ctx = ctx)
-        } ?: run {
-            requireRegistrationOpen()
-            users.save(
-                User(
-                    email = normalizeEmail(identity.email),
-                    fullName = identity.name?.trim()?.takeIf { it.isNotEmpty() }?.take(120) ?: identity.email.substringBefore('@'),
-                    googleSub = identity.subject,
-                    emailVerifiedAt = now,
-                    locale = SupportedLocales.normalize(request.locale),
-                ),
-            ).also { audit.record(AuditActions.USER_REGISTERED, actor = it, target = it, ctx = ctx, details = mapOf("method" to "google")) }
-        }
-
-        if (!user.enabled) throw ForbiddenException("auth.account_disabled", "This account has been disabled")
-        user.lastLoginAt = now
-        stateCache.evict(user.id)
-        audit.record(AuditActions.USER_LOGGED_IN, actor = user, ctx = ctx, details = mapOf("method" to "google"))
-        return sessions.startSession(user, ctx)
-    }
-
-    @Transactional
-    fun verifyEmail(token: String, ctx: ClientContext) {
-        val consumed = userTokens.consume(token, setOf(TokenPurpose.EMAIL_VERIFICATION))
-        val user = users.findById(consumed.userId).orElseThrow { BadRequestException("auth.token_invalid", "This link is invalid or has expired") }
-        if (!user.emailVerified) {
-            user.emailVerifiedAt = clock.instant()
-            audit.record(AuditActions.USER_EMAIL_VERIFIED, actor = user, target = user, ctx = ctx)
-        }
-    }
-
-    /** Always succeeds from the caller's point of view: the response never reveals whether the email exists. */
-    @Transactional
-    fun resendVerification(email: String) {
-        val user = users.findByEmail(normalizeEmail(email)) ?: return
-        if (user.emailVerified || !user.enabled) return
-        mailer.verifyEmail(user, userTokens.issue(user.id, TokenPurpose.EMAIL_VERIFICATION))
-    }
-
-    @Transactional
-    fun forgotPassword(email: String) {
-        val user = users.findByEmail(normalizeEmail(email)) ?: return
-        if (!user.enabled) return
-        mailer.passwordReset(user, userTokens.issue(user.id, TokenPurpose.PASSWORD_RESET))
-    }
-
-    /** Also accepts invitation tokens: accepting an invite is choosing a first password. */
-    @Transactional
-    fun resetPassword(request: ResetPasswordRequest, ctx: ClientContext): TokenResponse {
-        val consumed = userTokens.consume(request.token, setOf(TokenPurpose.PASSWORD_RESET, TokenPurpose.INVITATION))
-        val user = users.findById(consumed.userId).orElseThrow { BadRequestException("auth.token_invalid", "This link is invalid or has expired") }
-        if (!user.enabled) throw ForbiddenException("auth.account_disabled", "This account has been disabled")
-
-        val hadPassword = user.hasPassword
-        user.passwordHash = passwordEncoder.encode(request.password)
-        if (!user.emailVerified) user.emailVerifiedAt = clock.instant() // the link proved the address
-        user.bumpSecurityVersion()
-        user.lastLoginAt = clock.instant()
-        sessions.revokeAll(user.id, "password_reset")
-        userTokens.invalidateAll(user.id, listOf(TokenPurpose.PASSWORD_RESET, TokenPurpose.INVITATION))
-        audit.record(AuditActions.USER_PASSWORD_RESET, actor = user, target = user, ctx = ctx, details = mapOf("purpose" to consumed.purpose.name))
-        if (hadPassword) mailer.passwordChanged(user)
-        return sessions.startSession(user, ctx)
-    }
-
-    private fun requireRegistrationOpen() {
-        if (!settings.bool(Setting.REGISTRATION_ENABLED)) {
-            throw ForbiddenException("auth.registration_disabled", "New registrations are currently closed")
-        }
-    }
 
     private fun invalidCredentials() = UnauthorizedException("auth.invalid_credentials", "Invalid email or password")
 

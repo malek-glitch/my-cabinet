@@ -23,26 +23,19 @@ enum class Setting(
     val clientVisible: Boolean,
     val description: String,
 ) {
-    REGISTRATION_ENABLED(
-        key = "auth.registrationEnabled",
+    IDLE_LOCK_MINUTES(
+        key = "security.idleLockMinutes",
+        type = SettingType.INTEGER,
+        default = "15",
+        clientVisible = true,
+        description = "Minutes without activity before the app locks and asks for the password again. 0 turns it off.",
+    ),
+    PRINT_SHOW_AGE(
+        key = "print.showAge",
         type = SettingType.BOOLEAN,
         default = "true",
         clientVisible = true,
-        description = "Allow new people to create an account. Turn off for invite-only apps.",
-    ),
-    ANNOUNCEMENT(
-        key = "app.announcement",
-        type = SettingType.STRING,
-        default = "",
-        clientVisible = true,
-        description = "Banner shown to every signed-in user. Leave empty to hide it.",
-    ),
-    SUPPORT_EMAIL(
-        key = "app.supportEmail",
-        type = SettingType.STRING,
-        default = "",
-        clientVisible = true,
-        description = "Contact address shown in the app footer.",
+        description = "Print the patient's age next to their name on prescriptions.",
     ),
     ;
 

@@ -1,10 +1,11 @@
 package tn.cabinet.app.user.dto
 
+import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import tn.cabinet.app.auth.service.ValidPassword
-import tn.cabinet.app.shared.i18n.SupportedLocale
 import tn.cabinet.app.user.model.Role
+import tn.cabinet.app.user.model.User
 import java.time.Instant
 import java.util.UUID
 
@@ -13,34 +14,24 @@ data class MeResponse(
     val email: String,
     val fullName: String,
     val role: Role,
-    val locale: String,
-    val avatarUrl: String?,
-    val emailVerified: Boolean,
-    val hasPassword: Boolean,
-    val googleLinked: Boolean,
     val createdAt: Instant,
-)
+) {
+    companion object {
+        fun of(user: User) = MeResponse(user.id, user.email, user.fullName, user.role, user.createdAt)
+    }
+}
 
 data class UpdateProfileRequest(
     @field:Size(max = 120)
     @field:Pattern(regexp = ".*\\S.*", message = "must not be blank")
     val fullName: String? = null,
-    @field:SupportedLocale
-    val locale: String? = null,
 )
 
 data class ChangePasswordRequest(
-    /** Required when the account already has a password; Google-only accounts can set one without it. */
-    val currentPassword: String? = null,
+    @field:NotBlank
+    val currentPassword: String = "",
     @field:ValidPassword
     val newPassword: String = "",
-)
-
-data class DeleteAccountRequest(
-    /** Required when the account has a password. */
-    val password: String? = null,
-    /** Required for accounts without a password: must equal the account email. */
-    val confirmEmail: String? = null,
 )
 
 data class SessionResponse(

@@ -6,9 +6,7 @@ import org.springframework.data.jpa.repository.Lock
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import tn.cabinet.app.auth.model.RefreshToken
-import tn.cabinet.app.auth.model.TokenPurpose
 import tn.cabinet.app.auth.model.UserSession
-import tn.cabinet.app.auth.model.UserToken
 import java.time.Instant
 import java.util.UUID
 
@@ -31,14 +29,4 @@ interface RefreshTokenRepository : JpaRepository<RefreshToken, UUID> {
     /** Row lock so two simultaneous refreshes with the same token are serialised. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     fun findByTokenHash(tokenHash: String): RefreshToken?
-}
-
-interface UserTokenRepository : JpaRepository<UserToken, UUID> {
-    fun findByTokenHash(tokenHash: String): UserToken?
-
-    fun findByUserIdAndPurposeInAndUsedAtIsNull(userId: UUID, purposes: Collection<TokenPurpose>): List<UserToken>
-
-    @Modifying
-    @Query("delete from UserToken t where t.expiresAt < :before or t.usedAt < :before")
-    fun deleteStale(before: Instant): Int
 }

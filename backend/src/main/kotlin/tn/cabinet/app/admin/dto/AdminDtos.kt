@@ -1,79 +1,9 @@
 package tn.cabinet.app.admin.dto
 
-import jakarta.validation.constraints.Email
-import jakarta.validation.constraints.NotBlank
-import jakarta.validation.constraints.Pattern
 import jakarta.validation.constraints.Size
 import tn.cabinet.app.settings.SettingType
-import tn.cabinet.app.shared.i18n.SupportedLocale
-import tn.cabinet.app.user.model.Role
 import java.time.Instant
-import java.time.LocalDate
 import java.util.UUID
-
-enum class UserStatusFilter { ACTIVE, DISABLED, UNVERIFIED }
-
-data class AdminUserSummary(
-    val id: UUID,
-    val email: String,
-    val fullName: String,
-    val role: Role,
-    val enabled: Boolean,
-    val emailVerified: Boolean,
-    val hasPassword: Boolean,
-    val googleLinked: Boolean,
-    val avatarUrl: String?,
-    val lastLoginAt: Instant?,
-    val createdAt: Instant,
-)
-
-data class AdminUserDetail(
-    val id: UUID,
-    val email: String,
-    val fullName: String,
-    val role: Role,
-    val locale: String,
-    val enabled: Boolean,
-    val emailVerified: Boolean,
-    val hasPassword: Boolean,
-    val googleLinked: Boolean,
-    val avatarUrl: String?,
-    val activeSessions: Long,
-    val lastLoginAt: Instant?,
-    val createdAt: Instant,
-    val updatedAt: Instant,
-)
-
-data class InviteUserRequest(
-    @field:NotBlank @field:Email @field:Size(max = 254)
-    val email: String = "",
-    @field:NotBlank @field:Size(max = 120)
-    val fullName: String = "",
-    val role: Role = Role.USER,
-    @field:SupportedLocale
-    val locale: String? = null,
-)
-
-data class UpdateUserRequest(
-    @field:Size(max = 120)
-    @field:Pattern(regexp = ".*\\S.*", message = "must not be blank")
-    val fullName: String? = null,
-    val role: Role? = null,
-    val enabled: Boolean? = null,
-)
-
-data class AdminStats(
-    val totalUsers: Long,
-    val admins: Long,
-    val disabledUsers: Long,
-    val unverifiedUsers: Long,
-    val newUsersLast7Days: Long,
-    val newUsersLast30Days: Long,
-    val activeSessions: Long,
-    val signupsPerDay: List<DailyCount>,
-)
-
-data class DailyCount(val date: LocalDate, val count: Long)
 
 data class AdminSettingResponse(
     val key: String,

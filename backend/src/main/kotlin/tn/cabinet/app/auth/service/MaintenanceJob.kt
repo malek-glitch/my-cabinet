@@ -6,16 +6,14 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import tn.cabinet.app.audit.AuditService
 import tn.cabinet.app.auth.repository.UserSessionRepository
-import tn.cabinet.app.auth.repository.UserTokenRepository
 import tn.cabinet.app.shared.config.AppProperties
 import java.time.Clock
 import java.time.Duration
 
-/** Nightly cleanup of dead sessions, used/expired email tokens and old audit events. */
+/** Nightly cleanup of dead sessions and old audit events. */
 @Component
 class MaintenanceJob(
     private val sessions: UserSessionRepository,
-    private val tokens: UserTokenRepository,
     private val audit: AuditService,
     private val props: AppProperties,
     private val clock: Clock,
@@ -26,10 +24,8 @@ class MaintenanceJob(
     @Transactional
     fun run() {
         val now = clock.instant()
-        val keepFor = Duration.ofDays(7)
-        val removedSessions = sessions.deleteStale(now.minus(keepFor))
-        val removedTokens = tokens.deleteStale(now.minus(keepFor))
+        val removedSessions = sessions.deleteStale(now.minus(Duration.ofDays(7)))
         val removedEvents = audit.purgeOlderThan(now.minus(props.audit.retention))
-        log.info("Maintenance: removed {} sessions, {} email tokens, {} audit events", removedSessions, removedTokens, removedEvents)
+        log.info("Maintenance: removed {} sessions, {} audit events", removedSessions, removedEvents)
     }
 }

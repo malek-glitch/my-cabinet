@@ -51,21 +51,13 @@ interface AuditEventRepository : JpaRepository<AuditEvent, UUID>, JpaSpecificati
 }
 
 object AuditActions {
-    const val USER_REGISTERED = "user.registered"
     const val USER_LOGGED_IN = "user.logged_in"
-    const val USER_EMAIL_VERIFIED = "user.email_verified"
+    const val USER_LOGIN_FAILED = "user.login_failed"
     const val USER_PASSWORD_CHANGED = "user.password_changed"
     const val USER_PASSWORD_RESET = "user.password_reset"
     const val USER_PROFILE_UPDATED = "user.profile_updated"
     const val USER_SESSIONS_REVOKED = "user.sessions_revoked"
-    const val USER_ACCOUNT_DELETED = "user.account_deleted"
-    const val USER_GOOGLE_LINKED = "user.google_linked"
     const val REFRESH_REUSE_DETECTED = "security.refresh_reuse_detected"
-    const val ADMIN_USER_INVITED = "admin.user_invited"
-    const val ADMIN_USER_UPDATED = "admin.user_updated"
-    const val ADMIN_USER_DELETED = "admin.user_deleted"
-    const val ADMIN_SESSIONS_REVOKED = "admin.sessions_revoked"
-    const val ADMIN_PASSWORD_RESET_SENT = "admin.password_reset_sent"
     const val ADMIN_SETTING_CHANGED = "admin.setting_changed"
     const val ADMIN_BOOTSTRAPPED = "system.admin_bootstrapped"
 }

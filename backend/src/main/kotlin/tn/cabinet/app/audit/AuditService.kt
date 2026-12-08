@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page
 import org.springframework.data.domain.Pageable
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import tn.cabinet.app.shared.persistence.LIKE_ESCAPE
 import tn.cabinet.app.shared.persistence.containsPattern
@@ -47,6 +48,14 @@ class AuditService(
             ),
         )
     }
+
+    /**
+     * Commits on its own, for events about a request that then fails (a rejected login):
+     * recorded in the caller's transaction, they would roll back with it.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    fun recordIndependently(action: String, target: User? = null, ctx: ClientContext? = null) =
+        record(action, target = target, ctx = ctx)
 
     /** [action] matches as a prefix (`admin.` → every admin action); [query] searches actor and target emails. */
     @Transactional(readOnly = true)
