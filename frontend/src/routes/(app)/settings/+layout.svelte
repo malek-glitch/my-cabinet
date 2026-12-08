@@ -9,6 +9,7 @@
 	const tabs = [
 		{ href: '/settings/profile', label: m.settings_profile },
 		{ href: '/settings/security', label: m.settings_security },
+		{ href: '/settings/catalog', label: m.settings_catalog },
 		{ href: '/settings/print', label: m.settings_print },
 	];
 </script>
@@ -31,6 +32,6 @@
 	{/each}
 </nav>
 
-<div class={cn('space-y-6', page.url.pathname !== '/settings/print' && 'max-w-3xl')}>
+<div class={cn('space-y-6', !['/settings/print', '/settings/catalog'].includes(page.url.pathname) && 'max-w-3xl')}>
 	{@render children()}
 </div>

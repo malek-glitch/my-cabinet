@@ -6,9 +6,12 @@
 	import Printer from '@lucide/svelte/icons/printer';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import X from '@lucide/svelte/icons/x';
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import type { components } from '$lib/api/schema';
+	import { catalog } from '$lib/catalog/catalog.svelte';
+	import { rank } from '$lib/catalog/match';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
+	import AutocompleteInput, { type Suggestion } from '$lib/components/catalog/AutocompleteInput.svelte';
 	import { fullName } from '$lib/components/patients/schema';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -89,6 +92,62 @@
 		else addItem();
 	}
 
+	// --- Autocomplete from the catalog (loaded once, searched locally).
+	onMount(() => void catalog.ensure().catch(() => undefined));
+
+	function actSuggestions(query: string): Suggestion[] {
+		return rank(catalog.acts, query).map((act) => ({ id: act.id, label: act.label, shortcut: act.shortcut }));
+	}
+
+	function pickAct(index: number, suggestion: Suggestion) {
+		v.acts[index].act = suggestion.label;
+		// Picking is like Enter: on to the next row.
+		if (index < v.acts.length - 1) void focusField(`acts.${index + 1}.teeth`);
+		else addAct();
+	}
+
+	/** Medicines and kits share the prescription field; a kit fills several rows at once. */
+	const prescriptionEntries = $derived([
+		...catalog.medicines.map((medicine) => ({ ...medicine, label: medicine.name, kit: null })),
+		...catalog.kits.map((kit) => ({ id: kit.id, label: kit.name, shortcut: kit.shortcut, usageCount: 0, kit })),
+	]);
+
+	function medicineSuggestions(query: string): Suggestion[] {
+		return rank(prescriptionEntries, query).map((entry) =>
+			entry.kit
+				? {
+						id: `kit:${entry.id}`,
+						label: entry.label,
+						shortcut: entry.shortcut,
+						tag: m.visits_kit_tag(),
+						detail: entry.kit.items.map((item) => item.medicine).join(' · '),
+					}
+				: {
+						id: entry.id,
+						label: entry.label,
+						shortcut: entry.shortcut,
+						detail: [entry.defaultDosage, entry.defaultDuration].filter(Boolean).join(' — '),
+					},
+		);
+	}
+
+	async function pickMedicine(index: number, suggestion: Suggestion) {
+		const kit = catalog.kits.find((k) => `kit:${k.id}` === suggestion.id);
+		if (kit) {
+			v.items.splice(index, 1, ...kit.items.map((item) => ({ ...item })));
+			addItem();
+			return;
+		}
+		const row = v.items[index];
+		const medicine = catalog.medicines.find((entry) => entry.id === suggestion.id);
+		row.medicine = suggestion.label;
+		if (medicine && !row.dosage) row.dosage = medicine.defaultDosage;
+		if (medicine && !row.duration) row.duration = medicine.defaultDuration;
+		// The usual dosage is pre-filled and selected: Enter keeps it, typing replaces it.
+		await focusField(`items.${index}.dosage`);
+		document.querySelector<HTMLInputElement>(`[data-field="items.${index}.dosage"]`)?.select();
+	}
+
 	async function togglePrescription(on: boolean) {
 		v.hasPrescription = on;
 		if (on) void focusField('items.0.medicine');
@@ -111,6 +170,8 @@
 	async function save(print: boolean) {
 		printAfterSave = print;
 		const saved = await form.submit();
+		// The session may have taught the catalog new acts or medicines.
+		if (saved) catalog.refreshSoon();
 		if (!saved) {
 			// Show the first error.
 			await tick();
@@ -204,11 +265,12 @@
 						{/if}
 					</div>
 					<div>
-						<Input
+						<AutocompleteInput
 							data-field="acts.{index}.act"
 							bind:value={row.act}
+							suggest={actSuggestions}
+							onpick={(suggestion) => pickAct(index, suggestion)}
 							placeholder={m.visits_act_placeholder()}
-							autocomplete="off"
 							aria-label={m.visits_act_row({ row: index + 1 })}
 							aria-invalid={!!form.error(`acts.${index}.act`)}
 							onkeydown={(event) => onRowEnter(event, 'acts', index, 'act')}
@@ -272,11 +334,12 @@
 						class="grid grid-cols-[1fr_2.25rem] items-start gap-2 rounded-lg border p-2 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_2.25rem] md:border-0 md:p-0"
 					>
 						<div class="col-start-1">
-							<Input
+							<AutocompleteInput
 								data-field="items.{index}.medicine"
 								bind:value={row.medicine}
+								suggest={medicineSuggestions}
+								onpick={(suggestion) => pickMedicine(index, suggestion)}
 								placeholder={m.visits_medicine_placeholder()}
-								autocomplete="off"
 								aria-label={m.visits_medicine_row({ row: index + 1 })}
 								aria-invalid={!!form.error(`items.${index}.medicine`)}
 								onkeydown={(event) => onRowEnter(event, 'items', index, 'medicine')}

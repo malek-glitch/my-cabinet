@@ -286,7 +286,7 @@
 	"visits_act_placeholder": "Ce qui a été fait…",
 	"visits_add_act": "Ajouter un acte",
 	"visits_remove_row": "Supprimer la ligne",
-	"visits_rows_hint": "Entrée passe au champ suivant et ajoute une ligne en fin de liste.",
+	"visits_rows_hint": "Entrée : champ suivant. Tab ou Entrée valide une suggestion ; tapez un raccourci (det, amox…) puis Tab.",
 	"visits_notes": "Notes (facultatif)",
 	"visits_prescription_title": "Ordonnance",
 	"visits_medicine": "Médicament",
@@ -412,5 +412,81 @@
 	"print_button": "Imprimer",
 	"print_hint": "Papier, marges à zéro et échelle à 100 % : voir Paramètres → Impression.",
 	"print_no_prescription": "Cette séance n'a pas d'ordonnance.",
-	"print_test_title": "Test d'impression"
+	"print_test_title": "Test d'impression",
+	"visits_kit_tag": "Kit",
+	"settings_catalog": "Catalogue",
+	"catalog_title": "Catalogue de saisie",
+	"catalog_subtitle": "Les actes, médicaments et kits proposés pendant la saisie d'une séance. Un raccourci, suivi de Tab, insère l'entrée. Le catalogue apprend aussi tout seul de ce que vous saisissez.",
+	"catalog_tab_acts": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Acte ({count})",
+				"countPlural=many": "Actes ({count})",
+				"countPlural=other": "Actes ({count})"
+			}
+		}
+	],
+	"catalog_tab_medicines": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Médicament ({count})",
+				"countPlural=many": "Médicaments ({count})",
+				"countPlural=other": "Médicaments ({count})"
+			}
+		}
+	],
+	"catalog_tab_kits": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Kit ({count})",
+				"countPlural=many": "Kits ({count})",
+				"countPlural=other": "Kits ({count})"
+			}
+		}
+	],
+	"catalog_add": "Ajouter",
+	"catalog_act_label": "Acte",
+	"catalog_shortcut": "Raccourci",
+	"catalog_shortcut_hint": "Un mot court, lettres et chiffres (par ex. det). Tapez-le dans le champ puis Tab.",
+	"catalog_uses": "Utilisations",
+	"catalog_default_dosage": "Posologie par défaut",
+	"catalog_default_duration": "Durée par défaut",
+	"catalog_kit_name": "Nom du kit",
+	"catalog_kit_items": "Médicaments",
+	"catalog_kits_hint": "Un kit remplit plusieurs lignes de l'ordonnance d'un coup : tapez son raccourci dans le champ Médicament.",
+	"catalog_kit_no_items": "Ajoutez au moins un médicament.",
+	"catalog_new_act": "Nouvel acte",
+	"catalog_edit_act": "Modifier l'acte",
+	"catalog_new_medicine": "Nouveau médicament",
+	"catalog_edit_medicine": "Modifier le médicament",
+	"catalog_new_kit": "Nouveau kit",
+	"catalog_edit_kit": "Modifier le kit",
+	"catalog_saved": "Catalogue mis à jour.",
+	"catalog_deleted": "Entrée supprimée.",
+	"catalog_delete_title": "Supprimer « {label} » ?",
+	"catalog_delete_body": "Elle ne sera plus proposée pendant la saisie. Les séances déjà enregistrées ne changent pas.",
+	"validation_shortcut": "Un seul mot : lettres et chiffres.",
+	"error_catalog_exists": "Cette entrée existe déjà dans le catalogue.",
+	"error_shortcut_taken": "Ce raccourci est déjà utilisé."
 }
