@@ -65,7 +65,7 @@ Before saying a change is done, run the checks for the side you touched: `./grad
   - app components in `$lib/components/app`;
   - icons from `@lucide/svelte/icons/<name>`;
   - toasts with `svelte-sonner`.
-- **Navigation:** the sidebar comes from `$lib/config/nav.ts`; admin-only groups have `adminOnly: true`.
+- **Navigation:** the sidebar comes from `$lib/config/nav.ts`. There is no separate admin area: everything the dentist configures (idle lock, print layout, catalogue, activity log) is a tab of `routes/(app)/settings`, even when its API lives under `/api/v1/admin`. Activity labels for audit codes live in `$lib/activity.ts`: add one when the backend adds an `AuditActions` code.
 - **Security:** keep the CSP in `svelte.config.js` strict. No inline scripts (the theme script is `static/theme-init.js`), no `{@html}` with user content.
 
 ## Cabinet features

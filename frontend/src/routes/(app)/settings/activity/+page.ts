@@ -3,12 +3,11 @@ import { intParam } from '$lib/navigation';
 import type { PageLoad } from './$types';
 
 /** Event families: the API matches `action` as a prefix (see AuditActions in the backend). */
-const AUDIT_GROUPS = ['security.', 'user.', 'admin.', 'system.'] as const;
+const ACTIVITY_GROUPS = ['user.', 'patient.', 'prescription.', 'admin.'] as const;
 const PAGE_SIZE = 50;
 
-export const load = (async ({ url, parent }) => {
-	await parent(); // the admin check (admin/+layout.ts) runs first, so non-admins don't hit the API
-	const action = AUDIT_GROUPS.find((group) => group === url.searchParams.get('action'));
+export const load = (async ({ url }) => {
+	const action = ACTIVITY_GROUPS.find((group) => group === url.searchParams.get('action'));
 	const q = url.searchParams.get('q')?.trim() ?? '';
 	const events = await callForPage(
 		api.GET('/api/v1/admin/audit', {

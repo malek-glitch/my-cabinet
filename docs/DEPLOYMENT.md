@@ -192,11 +192,11 @@ set `BACKEND_IMAGE=ghcr.io/<owner>/<repo>-backend`, `FRONTEND_IMAGE=...-frontend
 - [ ] SSH: keys only, no root login; ufw allows 22, 80 and 443 only; unattended-upgrades on.
 - [ ] `.env` is `chmod 600` and holds a random `JWT_SECRET` (the app refuses example values).
 - [ ] Two-step verification is enabled on the account.
-- [ ] Idle lock: Administration → App settings → `security.idleLockMinutes` (default 15)
-      suits the cabinet. The screen locks after that long without activity.
+- [ ] Idle lock: Settings → Security → Automatic lock (default 15 minutes) suits the cabinet.
+      The screen locks after that long without activity.
 - [ ] Backups are encrypted (`BACKUP_AGE_RECIPIENT` set), copied off the server, and a restore
       has been tested. The private key is not on the server.
-- [ ] The audit log (Administration → Audit log) shows sign-ins, failed sign-ins, password and
+- [ ] The activity log (Settings → Activity log) shows sign-ins, failed sign-ins, password and
       two-step changes, prescriptions printed and patients archived.
 
 What protects the data:

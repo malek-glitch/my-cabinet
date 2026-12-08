@@ -1,14 +1,11 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { session } from '$lib/auth/session.svelte';
 	import * as Sidebar from '$lib/components/ui/sidebar';
 	import { NAVIGATION } from '$lib/config/nav';
 	import Logo from './Logo.svelte';
 	import UserMenu from './UserMenu.svelte';
 
 	let { appName }: { appName: string } = $props();
-
-	const groups = $derived(NAVIGATION.filter((group) => !group.adminOnly || session.isAdmin));
 
 	function isActive(href: string, exact = false) {
 		const path = page.url.pathname;
@@ -30,7 +27,7 @@
 		</Sidebar.Menu>
 	</Sidebar.Header>
 	<Sidebar.Content>
-		{#each groups as group (group.label)}
+		{#each NAVIGATION as group (group.label)}
 			<Sidebar.Group>
 				<Sidebar.GroupLabel>{group.label()}</Sidebar.GroupLabel>
 				<Sidebar.GroupContent>

@@ -48,8 +48,10 @@ Everything is configured with environment variables, read from `.env` at the rep
 
 ## Runtime settings
 
-These change without a redeploy, under **Administration → App settings**. The print layout also
-has its own page, **Settings → Printing**. They're declared in `backend/.../settings/Settings.kt`.
+These change without a redeploy, from the app's **Settings** pages: the idle lock under
+**Security**, the print layout under **Printing**. They're declared in
+`backend/.../settings/Settings.kt` and stored through `/api/v1/admin/settings` (the dentist's
+account is the admin).
 
 | Key | Default | |
 |---|---|---|

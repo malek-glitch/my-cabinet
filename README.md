@@ -33,8 +33,8 @@ and careful with medical data.
 - **Confidentiality:**
   - one account, no sign-up;
   - two-step verification (authenticator app);
-  - the screen locks after inactivity;
-  - audit log;
+  - the screen locks after inactivity (Settings → Security);
+  - an activity log of sign-ins, prints and changes (Settings → Activity log);
   - nightly backups, encrypted to a key that never touches the server;
   - HTTPS only, strict CSP, never indexed.
 

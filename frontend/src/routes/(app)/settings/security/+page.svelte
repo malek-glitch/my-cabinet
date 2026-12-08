@@ -11,6 +11,7 @@
 	import PasswordInput from '$lib/components/app/PasswordInput.svelte';
 	import Seo from '$lib/components/app/Seo.svelte';
 	import SubmitButton from '$lib/components/app/SubmitButton.svelte';
+	import IdleLockCard from '$lib/components/settings/IdleLockCard.svelte';
 	import TwoFactorCard from '$lib/components/settings/TwoFactorCard.svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
@@ -116,6 +117,8 @@
 </Card.Root>
 
 <TwoFactorCard />
+
+<IdleLockCard />
 
 <Card.Root>
 	<Card.Header>

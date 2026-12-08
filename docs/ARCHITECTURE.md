@@ -66,7 +66,7 @@ way. Every word of the query must match. A query of digits also matches the phon
 | `appointment` | Agenda: range queries, booking, reschedule, status. A session created from an appointment marks it done. |
 | `catalog` | Acts, medicines, kits and their shortcuts. `CatalogLearner` (a `VisitSavedListener`) adds what's new and counts uses, in the session's transaction. Seeded by the Kotlin migration `db/migration/V6__Seed_catalog.kt`. |
 | `auth`, `user` | Sign-in, rotating refresh tokens and sessions, TOTP (`Totp`, RFC 6238), password change, the `--reset-password` command. |
-| `settings`, `audit`, `admin` | Runtime settings (print layout, idle lock), append-only audit log, their admin endpoints. |
+| `settings`, `audit`, `admin` | Runtime settings (print layout, idle lock), append-only audit log, their endpoints under `/api/v1/admin` (shown in the app's Settings pages). |
 | `shared` | Configuration, security, RFC 9457 errors, paging, search folding, the cabinet clock. |
 
 **Errors** are `application/problem+json` documents with a stable `code` (`patient.not_found`,
@@ -85,8 +85,8 @@ src/routes/
 │   ├── agenda              home: day/week
 │   ├── patients            list + search, new, [id] file (timeline, upcoming)
 │   ├── patients/[id]/visits/new, visits/[id]   the session editor
-│   ├── settings            profile, security (password, TOTP, sessions), catalogue, printing
-│   └── admin               app settings, audit log
+│   └── settings            profile, security (password, TOTP, idle lock, sessions), catalogue,
+│                           printing, activity (the audit log)
 └── (print)/print           the sheet only: prescription/[visitId], test (calibration grid)
 ```
 
