@@ -1,6 +1,7 @@
 import FileClock from '@lucide/svelte/icons/file-clock';
 import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
+import Users from '@lucide/svelte/icons/users';
 import { m } from '$lib/paraglide/messages';
 
 export interface NavItem {
@@ -24,7 +25,7 @@ export const NAVIGATION: NavGroup[] = [
 		label: m.nav_workspace,
 		items: [
 			{ href: '/dashboard', label: m.nav_dashboard, icon: LayoutDashboard },
-			// Add your pages here.
+			{ href: '/patients', label: m.nav_patients, icon: Users },
 		],
 	},
 	{

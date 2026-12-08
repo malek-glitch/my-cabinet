@@ -36,3 +36,33 @@ export function formatRelative(value: string | Date, now = Date.now()) {
 	}
 	return formatter.format(0, 'second');
 }
+
+// --- Calendar dates ('YYYY-MM-DD' from the API: birth dates, visit dates). They are days, not
+// instants: parsing them with `new Date('1990-04-12')` would read UTC midnight and show the
+// previous day west of Greenwich, so they're built in local time instead.
+
+/** '1990-04-12' -> a local Date at midnight. */
+export function parseLocalDate(iso: string): Date {
+	const [year, month, day] = iso.split('-').map(Number);
+	return new Date(year, month - 1, day);
+}
+
+/** A local Date -> '1990-04-12'. */
+export function toIsoDate(date: Date): string {
+	const pad = (n: number) => String(n).padStart(2, '0');
+	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function formatLocalDate(iso: string, options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' }) {
+	return formatDate(parseLocalDate(iso), options);
+}
+
+/** Completed years between [birthDate] and [today]. */
+export function ageInYears(birthDate: string, today = new Date()): number {
+	const birth = parseLocalDate(birthDate);
+	let age = today.getFullYear() - birth.getFullYear();
+	const beforeBirthday =
+		today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate());
+	if (beforeBirthday) age -= 1;
+	return age;
+}

@@ -16,6 +16,8 @@ import java.time.Clock
 import java.time.Instant
 import java.util.UUID
 
+data class AuditSubject(val type: String, val id: UUID, val label: String)
+
 /**
  * Writes in the caller's transaction: if the business change rolls back, so does its audit row.
  */
@@ -33,6 +35,8 @@ class AuditService(
         ctx: ClientContext? = null,
         details: Map<String, Any?> = emptyMap(),
         actorId: UUID? = actor?.id,
+        /** What the event is about when it isn't a user (a patient, a prescription...). */
+        subject: AuditSubject? = null,
     ) {
         events.save(
             AuditEvent(
@@ -40,9 +44,9 @@ class AuditService(
                 actorId = actorId,
                 actorEmail = actor?.email,
                 action = action,
-                targetType = target?.let { "user" },
-                targetId = target?.id?.toString(),
-                targetLabel = target?.email,
+                targetType = subject?.type ?: target?.let { "user" },
+                targetId = subject?.id?.toString() ?: target?.id?.toString(),
+                targetLabel = subject?.label ?: target?.email,
                 ipAddress = ctx?.ipAddress,
                 details = details.takeIf { it.isNotEmpty() }?.let(jsonMapper::writeValueAsString),
             ),

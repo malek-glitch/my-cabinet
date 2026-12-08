@@ -8,6 +8,7 @@
 	import * as Sidebar from '$lib/components/ui/sidebar';
 	import { SIDEBAR_COOKIE_NAME } from '$lib/components/ui/sidebar/constants';
 	import { loginUrl } from '$lib/navigation';
+	import { shortcutFor } from '$lib/shortcuts';
 	import { m } from '$lib/paraglide/messages';
 
 	let { data, children } = $props();
@@ -19,7 +20,18 @@
 	$effect(() => {
 		if (!session.isAuthenticated) void goto(loginUrl(page.url), { replaceState: true });
 	});
+
+	async function onKeydown(event: KeyboardEvent) {
+		const shortcut = shortcutFor(event, !!document.querySelector('[role="dialog"], [role="alertdialog"]'));
+		if (!shortcut) return;
+		event.preventDefault();
+		if (shortcut === 'new-patient') return goto('/patients/new');
+		if (page.url.pathname !== '/patients') await goto('/patients');
+		document.getElementById('patient-search')?.focus();
+	}
 </script>
+
+<svelte:window onkeydown={onKeydown} />
 
 <a
 	href="#main"

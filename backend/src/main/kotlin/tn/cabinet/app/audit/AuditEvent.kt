@@ -58,6 +58,8 @@ object AuditActions {
     const val USER_PROFILE_UPDATED = "user.profile_updated"
     const val USER_SESSIONS_REVOKED = "user.sessions_revoked"
     const val REFRESH_REUSE_DETECTED = "security.refresh_reuse_detected"
+    const val PATIENT_ARCHIVED = "patient.archived"
+    const val PATIENT_RESTORED = "patient.restored"
     const val ADMIN_SETTING_CHANGED = "admin.setting_changed"
     const val ADMIN_BOOTSTRAPPED = "system.admin_bootstrapped"
 }
