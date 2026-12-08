@@ -29,12 +29,13 @@ const config = {
 			mode: 'auto',
 			directives: {
 				'default-src': ['self'],
-				'script-src': ['self', 'https://accounts.google.com/gsi/client'],
-				'style-src': ['self', 'unsafe-inline', 'https://accounts.google.com/gsi/style'],
-				'img-src': ['self', 'data:', 'blob:', 'https:'],
+				'script-src': ['self'],
+				// Inline styles: Svelte transitions and the print view's @page size.
+				'style-src': ['self', 'unsafe-inline'],
+				'img-src': ['self', 'data:', 'blob:'],
 				'font-src': ['self', 'data:'],
-				'connect-src': ['self', 'https://accounts.google.com/gsi/', ...(apiOrigin ? [apiOrigin] : [])],
-				'frame-src': ['https://accounts.google.com/gsi/'],
+				'connect-src': ['self', ...(apiOrigin ? [apiOrigin] : [])],
+				'frame-src': ['none'],
 				'object-src': ['none'],
 				'base-uri': ['self'],
 				'form-action': ['self'],

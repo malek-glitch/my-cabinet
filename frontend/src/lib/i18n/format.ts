@@ -66,3 +66,20 @@ export function ageInYears(birthDate: string, today = new Date()): number {
 	if (beforeBirthday) age -= 1;
 	return age;
 }
+
+/** Today plus [days] (or [months]), as 'YYYY-MM-DD'. */
+export function isoDateFromToday(
+	{ days = 0, months = 0 }: { days?: number; months?: number },
+	today = new Date(),
+): string {
+	const date = new Date(today.getFullYear(), today.getMonth() + months, today.getDate() + days);
+	return toIsoDate(date);
+}
+
+/** A local date ('YYYY-MM-DD') and time ('HH:MM') still to come? */
+export function isFutureLocal(date: string, time: string, now = new Date()): boolean {
+	const [hours, minutes] = time.split(':').map(Number);
+	const at = parseLocalDate(date);
+	at.setHours(hours, minutes, 0, 0);
+	return at.getTime() > now.getTime();
+}

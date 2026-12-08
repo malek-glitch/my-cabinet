@@ -3,6 +3,7 @@
 	import ArchiveRestore from '@lucide/svelte/icons/archive-restore';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+	import Plus from '@lucide/svelte/icons/plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Phone from '@lucide/svelte/icons/phone';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
@@ -15,6 +16,7 @@
 	import Seo from '$lib/components/app/Seo.svelte';
 	import SubmitButton from '$lib/components/app/SubmitButton.svelte';
 	import PatientFields from '$lib/components/patients/PatientFields.svelte';
+	import VisitTimeline from '$lib/components/visits/VisitTimeline.svelte';
 	import { formFromPatient, fullName, patientSchema, toRequest } from '$lib/components/patients/schema';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
@@ -115,7 +117,7 @@
 					{/if}
 				</Card.Description>
 				<Card.Action class="flex gap-1">
-					<Button variant="outline" size="sm" onclick={startEditing}><Pencil />{m.patients_edit()}</Button>
+					<Button variant="ghost" size="sm" onclick={startEditing}><Pencil />{m.patients_edit()}</Button>
 					{#if patient.archived}
 						<Button variant="ghost" size="sm" onclick={() => setArchived(false)}>
 							<ArchiveRestore />{m.patients_restore()}
@@ -138,14 +140,23 @@
 		<Card.Root>
 			<Card.Header>
 				<Card.Title>{m.patients_visits_title()}</Card.Title>
+				{#if !patient.archived}
+					<Card.Action>
+						<Button href="/patients/{patient.id}/visits/new"><Plus />{m.visits_new()}</Button>
+					</Card.Action>
+				{/if}
 			</Card.Header>
 			<Card.Content>
-				<Empty.Root class="border border-dashed">
-					<Empty.Header>
-						<Empty.Media variant="icon"><CalendarClock /></Empty.Media>
-						<Empty.Description>{m.patients_visits_empty()}</Empty.Description>
-					</Empty.Header>
-				</Empty.Root>
+				{#if data.visits.length}
+					<VisitTimeline visits={data.visits} />
+				{:else}
+					<Empty.Root class="border border-dashed">
+						<Empty.Header>
+							<Empty.Media variant="icon"><CalendarClock /></Empty.Media>
+							<Empty.Description>{m.patients_visits_empty()}</Empty.Description>
+						</Empty.Header>
+					</Empty.Root>
+				{/if}
 			</Card.Content>
 		</Card.Root>
 	</div>

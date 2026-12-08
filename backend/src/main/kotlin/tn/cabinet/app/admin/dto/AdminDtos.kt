@@ -12,6 +12,9 @@ data class AdminSettingResponse(
     val default: String,
     val clientVisible: Boolean,
     val description: String,
+    val min: Int?,
+    val max: Int?,
+    val choices: List<String>,
 )
 
 data class UpdateSettingRequest(

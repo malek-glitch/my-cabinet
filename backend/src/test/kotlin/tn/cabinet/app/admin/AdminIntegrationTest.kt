@@ -24,6 +24,10 @@ class AdminIntegrationTest : IntegrationTest() {
             .andExpect { status { isEqualTo(422) }; jsonPath("$.fields.value.code") { value("Boolean") } }
         putJson("/api/v1/admin/settings/security.idleLockMinutes", mapOf("value" to "soon"), admin.accessToken)
             .andExpect { status { isEqualTo(422) }; jsonPath("$.fields.value.code") { value("Integer") } }
+        putJson("/api/v1/admin/settings/print.fontSize", mapOf("value" to "40"), admin.accessToken)
+            .andExpect { status { isEqualTo(422) }; jsonPath("$.fields.value.code") { value("Range") } }
+        putJson("/api/v1/admin/settings/print.paper", mapOf("value" to "Letter"), admin.accessToken)
+            .andExpect { status { isEqualTo(422) }; jsonPath("$.fields.value.code") { value("Choice") } }
         putJson("/api/v1/admin/settings/no.such.key", mapOf("value" to "x"), admin.accessToken)
             .andExpect { status { isNotFound() }; jsonPath("$.code") { value("settings.unknown_key") } }
 

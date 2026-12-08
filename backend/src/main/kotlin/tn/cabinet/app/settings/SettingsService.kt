@@ -18,6 +18,9 @@ data class SettingView(
     val default: String,
     val clientVisible: Boolean,
     val description: String,
+    val min: Int?,
+    val max: Int?,
+    val choices: List<String>,
 )
 
 /**
@@ -61,10 +64,17 @@ class SettingsService(
         when (setting.type) {
             SettingType.BOOLEAN -> normalized.toBooleanStrictOrNull()
                 ?: throw FieldValidationException("value", "Boolean", "must be true or false")
-            SettingType.INTEGER -> normalized.toIntOrNull()
-                ?: throw FieldValidationException("value", "Integer", "must be a whole number")
-            SettingType.STRING -> if (normalized.length > 2000) {
-                throw FieldValidationException("value", "Size", "must be at most 2000 characters")
+            SettingType.INTEGER -> {
+                val number = normalized.toIntOrNull() ?: throw FieldValidationException("value", "Integer", "must be a whole number")
+                setting.range?.let { range ->
+                    if (number !in range) throw FieldValidationException("value", "Range", "must be between ${range.first} and ${range.last}")
+                }
+            }
+            SettingType.STRING -> {
+                if (normalized.length > 2000) throw FieldValidationException("value", "Size", "must be at most 2000 characters")
+                if (setting.choices.isNotEmpty() && normalized !in setting.choices) {
+                    throw FieldValidationException("value", "Choice", "must be one of ${setting.choices.joinToString()}")
+                }
             }
         }
         val previous = raw(setting)
@@ -90,6 +100,9 @@ class SettingsService(
         default = setting.default,
         clientVisible = setting.clientVisible,
         description = setting.description,
+        min = setting.range?.first,
+        max = setting.range?.last,
+        choices = setting.choices,
     )
 
     private fun typed(setting: Setting): Any = when (setting.type) {

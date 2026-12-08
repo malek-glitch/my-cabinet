@@ -274,5 +274,143 @@
 	"patients_back": "Tous les patients",
 	"error_patient_not_found": "Ce patient n'existe pas.",
 	"validation_past_date": "La date doit être dans le passé.",
-	"validation_phone": "Uniquement des chiffres, des espaces et + ( ) . -"
+	"validation_phone": "Uniquement des chiffres, des espaces et + ( ) . -",
+	"visits_new": "Nouvelle séance",
+	"visits_edit_title": "Modifier la séance",
+	"visits_date": "Date",
+	"visits_acts_title": "Interventions",
+	"visits_teeth": "Dents",
+	"visits_act": "Acte",
+	"visits_teeth_row": "Dents, ligne {row}",
+	"visits_act_row": "Acte, ligne {row}",
+	"visits_act_placeholder": "Ce qui a été fait…",
+	"visits_add_act": "Ajouter un acte",
+	"visits_remove_row": "Supprimer la ligne",
+	"visits_rows_hint": "Entrée passe au champ suivant et ajoute une ligne en fin de liste.",
+	"visits_notes": "Notes (facultatif)",
+	"visits_prescription_title": "Ordonnance",
+	"visits_medicine": "Médicament",
+	"visits_dosage": "Posologie",
+	"visits_duration": "Durée",
+	"visits_medicine_row": "Médicament, ligne {row}",
+	"visits_dosage_row": "Posologie, ligne {row}",
+	"visits_duration_row": "Durée, ligne {row}",
+	"visits_medicine_placeholder": "Amoxicilline 1 g",
+	"visits_dosage_placeholder": "1 cp × 2/j",
+	"visits_duration_placeholder": "7 jours",
+	"visits_add_item": "Ajouter un médicament",
+	"visits_next_title": "Prochain rendez-vous",
+	"visits_next_in_week": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Dans {count} semaine",
+				"countPlural=many": "Dans {count} semaines",
+				"countPlural=other": "Dans {count} semaines"
+			}
+		}
+	],
+	"visits_next_in_month": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Dans {count} mois",
+				"countPlural=many": "Dans {count} mois",
+				"countPlural=other": "Dans {count} mois"
+			}
+		}
+	],
+	"visits_next_date": "Date",
+	"visits_next_time": "Heure",
+	"visits_next_reason": "Motif",
+	"visits_next_reason_placeholder": "Suite du traitement…",
+	"visits_next_duration": "Durée :",
+	"visits_minutes": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "{count} min",
+				"countPlural=many": "{count} min",
+				"countPlural=other": "{count} min"
+			}
+		}
+	],
+	"visits_next_booked": "Rendez-vous pris le {when}",
+	"visits_save_print": "Enregistrer et imprimer",
+	"visits_saved": "Séance enregistrée.",
+	"visits_deleted": "Séance supprimée.",
+	"visits_delete": "Supprimer la séance",
+	"visits_delete_title": "Supprimer cette séance ?",
+	"visits_delete_body": "Les actes et l'ordonnance de cette séance seront supprimés. Un rendez-vous déjà pris reste dans l'agenda.",
+	"visits_validation_no_act": "Indiquez au moins un acte.",
+	"visits_validation_no_item": "Ajoutez au moins un médicament, ou désactivez l'ordonnance.",
+	"visits_print": "Imprimer l'ordonnance",
+	"visits_printed_at": "Imprimée le {date}",
+	"visits_items_count": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "{count} médicament",
+				"countPlural=many": "{count} médicaments",
+				"countPlural=other": "{count} médicaments"
+			}
+		}
+	],
+	"visits_next_chip": "Prochain RDV : {when}",
+	"validation_teeth": "Numéros FDI, par ex. 36 ou 11 21",
+	"validation_future": "Choisissez une date à venir.",
+	"error_visit_not_found": "Cette séance n'existe pas.",
+	"settings_print": "Impression",
+	"print_title": "Ordonnance imprimée",
+	"print_subtitle": "Placez le nom, la date et les médicaments dans les zones libres de votre papier pré-imprimé. Les distances partent du coin supérieur gauche de la feuille.",
+	"print_paper": "Papier",
+	"print_paper_a5": "Feuilles A5",
+	"print_paper_a4_top": "Moitié haute d'une feuille A4",
+	"print_zone_name": "Nom du patient",
+	"print_zone_date": "Date",
+	"print_zone_body": "Médicaments",
+	"print_top": "Depuis le haut",
+	"print_left": "Depuis la gauche",
+	"print_width": "Largeur",
+	"print_height": "Hauteur",
+	"print_font_size": "Taille du texte",
+	"print_show_age": "Imprimer l'âge du patient",
+	"print_defaults": "Valeurs par défaut",
+	"print_test": "Imprimer un test",
+	"print_saved": "Réglages d'impression enregistrés.",
+	"print_preview": "Aperçu",
+	"print_setup_title": "Réglage de l'imprimante (une seule fois)",
+	"print_setup_paper": "Dans la fenêtre d'impression, choisissez le format de papier {paper}.",
+	"print_setup_margins": "Marges : aucune.",
+	"print_setup_scale": "Échelle : 100 % (pas « ajuster à la page »).",
+	"print_setup_headers": "Désactivez les en-têtes et pieds de page.",
+	"print_setup_calibrate": "Imprimez un test sur papier blanc, superposez-le à une feuille pré-imprimée devant la lumière, et ajustez les distances.",
+	"print_button": "Imprimer",
+	"print_hint": "Papier, marges à zéro et échelle à 100 % : voir Paramètres → Impression.",
+	"print_no_prescription": "Cette séance n'a pas d'ordonnance.",
+	"print_test_title": "Test d'impression"
 }

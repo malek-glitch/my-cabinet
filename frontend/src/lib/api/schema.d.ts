@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/api/v1/patients/{id}": {
+    "/api/v1/visits/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -13,6 +13,22 @@ export interface paths {
         };
         get: operations["get"];
         put: operations["update"];
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_1"];
+        put: operations["update_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -68,6 +84,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/visits/{id}/prescription/printed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markPrinted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/patients": {
         parameters: {
             query?: never;
@@ -78,6 +110,22 @@ export interface paths {
         get: operations["search"];
         put?: never;
         post: operations["create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/patients/{patientId}/visits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create_1"];
         delete?: never;
         options?: never;
         head?: never;
@@ -145,7 +193,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch: operations["update_1"];
+        patch: operations["update_2"];
         trace?: never;
     };
     "/api/v1/public/config": {
@@ -232,6 +280,105 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActLine: {
+            teeth: string;
+            act: string;
+        };
+        AppointmentSlot: {
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: int32 */
+            durationMin: number;
+            reason: string;
+        };
+        PrescriptionLine: {
+            medicine: string;
+            dosage: string;
+            duration: string;
+        };
+        PrescriptionRequest: {
+            items: components["schemas"]["PrescriptionLine"][];
+        };
+        VisitRequest: {
+            /** Format: date */
+            date: string | null;
+            acts: components["schemas"]["ActLine"][];
+            notes: string;
+            prescription?: components["schemas"]["PrescriptionRequest"] | null;
+            nextAppointment?: components["schemas"]["AppointmentSlot"] | null;
+            /** Format: uuid */
+            appointmentId?: string | null;
+            /** Format: int64 */
+            version?: number | null;
+        };
+        ActResponse: {
+            teeth: string;
+            act: string;
+        };
+        AppointmentResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: int32 */
+            durationMin: number;
+            reason: string;
+            /** @enum {string} */
+            status: "PLANNED" | "DONE" | "CANCELLED" | "MISSED";
+            /** Format: uuid */
+            sourceVisitId?: string | null;
+            /** Format: uuid */
+            visitId?: string | null;
+            /** Format: int64 */
+            version: number;
+        };
+        PatientSummary: {
+            /** Format: uuid */
+            id: string;
+            lastName: string;
+            firstName: string;
+            /** Format: date */
+            birthDate?: string | null;
+            phone?: string | null;
+            hasObservations: boolean;
+            archived: boolean;
+        };
+        PrescriptionItemResponse: {
+            medicine: string;
+            dosage: string;
+            duration: string;
+        };
+        PrescriptionResponse: {
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["PrescriptionItemResponse"][];
+            /** Format: date-time */
+            printedAt?: string | null;
+        };
+        VisitDetail: {
+            visit: components["schemas"]["VisitResponse"];
+            patient: components["schemas"]["PatientSummary"];
+        };
+        VisitResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            patientId: string;
+            /** Format: date */
+            date: string;
+            notes: string;
+            acts: components["schemas"]["ActResponse"][];
+            prescription?: components["schemas"]["PrescriptionResponse"] | null;
+            nextAppointment?: components["schemas"]["AppointmentResponse"] | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: int64 */
+            version: number;
+        };
         PatientRequest: {
             lastName: string;
             firstName: string;
@@ -277,6 +424,11 @@ export interface components {
             default: string;
             clientVisible: boolean;
             description: string;
+            /** Format: int32 */
+            min?: number | null;
+            /** Format: int32 */
+            max?: number | null;
+            choices: string[];
         };
         RefreshRequest: {
             refreshToken: string;
@@ -325,17 +477,6 @@ export interface components {
             totalItems: number;
             /** Format: int32 */
             totalPages: number;
-        };
-        PatientSummary: {
-            /** Format: uuid */
-            id: string;
-            lastName: string;
-            firstName: string;
-            /** Format: date */
-            birthDate?: string | null;
-            phone?: string | null;
-            hasObservations: boolean;
-            archived: boolean;
         };
         SessionResponse: {
             /** Format: uuid */
@@ -402,12 +543,80 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PatientResponse"];
+                    "*/*": components["schemas"]["VisitDetail"];
                 };
             };
         };
     };
     update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VisitDetail"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PatientResponse"];
+                };
+            };
+        };
+    };
+    update_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -507,6 +716,26 @@ export interface operations {
             };
         };
     };
+    markPrinted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     search: {
         parameters: {
             query?: {
@@ -552,6 +781,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["PatientResponse"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VisitResponse"][];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patientId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VisitRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["VisitDetail"];
                 };
             };
         };
@@ -646,7 +923,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;

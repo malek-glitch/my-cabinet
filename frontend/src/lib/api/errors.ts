@@ -57,6 +57,7 @@ const MESSAGES: Record<string, () => string> = {
 	'user.not_found': m.error_not_found,
 	'session.not_found': m.error_not_found,
 	'patient.not_found': m.error_patient_not_found,
+	'visit.not_found': m.error_visit_not_found,
 	'request.rate_limited': m.error_rate_limited,
 	'request.validation': m.error_validation,
 	'conflict.stale': m.error_stale,
@@ -81,6 +82,8 @@ const FIELD_MESSAGES: Record<string, () => string> = {
 	Mismatch: m.validation_mismatch,
 	Pattern: m.validation_invalid,
 	Past: m.validation_past_date,
+	Future: m.validation_future,
+	Teeth: m.validation_teeth,
 };
 
 /** Translates a field error returned by the API (Bean Validation constraint names). */
