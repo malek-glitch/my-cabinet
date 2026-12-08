@@ -27,11 +27,17 @@ case "$file" in
 	*) echo "Expected a .db.gz.age backup or a .db file." >&2; exit 1 ;;
 esac
 
+# Check the backup before touching anything.
+# </dev/null: docker must not swallow the confirmation typed (or piped) below.
+swap() { $compose run --rm --no-deps -T --entrypoint restore-into-volume.sh -v "$work:/restore:ro" backup "$1" </dev/null; }
+swap check
+
 printf 'This replaces the live database with %s. Type "restore" to continue: ' "$file"
 read -r answer
 [ "$answer" = "restore" ] || { echo "Cancelled."; exit 1; }
 
-$compose stop backend
-$compose run --rm --no-deps -T --entrypoint restore-into-volume.sh -v "$work:/restore:ro" backup
-$compose start backend
+$compose stop backend </dev/null
+# Whatever happens from here, the backend comes back up.
+trap 'rm -rf "$work"; $compose start backend' EXIT INT TERM
+swap swap
 echo "Restored $file."
