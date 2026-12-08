@@ -1,12 +1,12 @@
-# Production. The app doesn't publish ports: Traefik, running on the server and shared with
-# your other apps, receives the traffic over the external Docker network `edge` and gets the
-# HTTPS certificates. No Traefik yet? deploy/traefik/standalone/ starts one.
+# Production on a VPS. The app doesn't publish ports: Traefik, running on the server (shared
+# with your other apps, or the one in deploy/traefik/standalone/), receives the traffic over
+# the external Docker network `edge` and gets the HTTPS certificates.
 #
 #   docker network create edge        once per server, if it doesn't exist
 #   cp deploy/traefik/my-cabinet.yml <traefik dynamic dir>/     and edit the domain inside
 #
-# Put COMPOSE_FILE=compose.prod.yaml in the server's .env (add :deploy/compose.storage.yaml
-# for RustFS uploads); then plain `docker compose` commands use it:
+# Put COMPOSE_FILE=compose.prod.yaml in the server's .env; then plain `docker compose`
+# commands use it:
 #
 #   docker compose up -d --build                     build the images on the server
 #   docker compose pull && docker compose up -d      or run images built by CI (BACKEND_IMAGE, ...)
@@ -25,23 +25,6 @@ x-logging: &logging
       max-file: "5"
 
 services:
-  postgres:
-    <<: [*restart, *logging]
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
-      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
-    volumes:
-      # PostgreSQL 18+: mount /var/lib/postgresql (not .../data as with older versions).
-      - postgres-data:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-    shm_size: 256mb
-
   backend:
     <<: [*restart, *logging]
     image: ${BACKEND_IMAGE:-my-cabinet-backend}:${APP_VERSION:-latest}
@@ -49,36 +32,20 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       APP_NAME: ${APP_NAME:-My Cabinet}
-      APP_URL: https://${APP_DOMAIN:?set APP_DOMAIN in .env}
-      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
-      DATABASE_USER: ${POSTGRES_USER}
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
       JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-30d}
-      AUTH_REQUIRE_VERIFIED_EMAIL: ${AUTH_REQUIRE_VERIFIED_EMAIL:-true}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      MAIL_HOST: ${MAIL_HOST:-}
-      MAIL_PORT: ${MAIL_PORT:-587}
-      MAIL_USERNAME: ${MAIL_USERNAME:-}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
-      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-true}
-      MAIL_FROM: ${MAIL_FROM:?set MAIL_FROM in .env}
-      STORAGE_ENABLED: ${STORAGE_ENABLED:-false}
-      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-http://rustfs:9000}
-      STORAGE_REGION: ${STORAGE_REGION:-us-east-1}
-      STORAGE_BUCKET: ${STORAGE_BUCKET:-my-cabinet}
-      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
-      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
-      STORAGE_PUBLIC_BASE_URL: ${STORAGE_PUBLIC_BASE_URL:-}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
-    depends_on:
-      postgres:
-        condition: service_healthy
+      # The cabinet's clock: appointment times and "today" follow it.
+      APP_TIME_ZONE: ${TZ:-Africa/Tunis}
+      TZ: ${TZ:-Africa/Tunis}
+    volumes:
+      # The whole database: one SQLite file (+ its WAL). Private to the container's app user.
+      - cabinet-data:/data
     networks:
       default:
         aliases: [my-cabinet-backend]
@@ -87,7 +54,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: ${BACKEND_MEMORY:-1g}
+          memory: ${BACKEND_MEMORY:-768m}
 
   frontend:
     <<: [*restart, *logging]
@@ -95,9 +62,10 @@ services:
     build: ./frontend
     environment:
       # The public URL: SvelteKit checks it on form posts and uses it for absolute URLs.
-      ORIGIN: https://${APP_DOMAIN}
+      ORIGIN: https://${APP_DOMAIN:?set APP_DOMAIN in .env}
       # Server-side rendering calls the API directly on the internal network.
       API_INTERNAL_URL: http://my-cabinet-backend:8080
+      TZ: ${TZ:-Africa/Tunis}
     depends_on:
       backend:
         condition: service_healthy
@@ -109,26 +77,27 @@ services:
     deploy:
       resources:
         limits:
-          memory: ${FRONTEND_MEMORY:-512m}
+          memory: ${FRONTEND_MEMORY:-256m}
 
-  # Daily pg_dump into ./backups, keeping BACKUP_RETENTION_DAYS days. Copy them off the server!
+  # Encrypted backups into ./backups (deploy/backup/backup.sh). Copy them off the server!
   backup:
     <<: [*restart, *logging]
-    image: postgres:18-alpine
-    entrypoint: ["/bin/sh", "/scripts/backup.sh"]
+    build: ./deploy/backup
+    image: my-cabinet-backup:latest
     environment:
-      PGHOST: postgres
-      PGDATABASE: ${POSTGRES_DB}
-      PGUSER: ${POSTGRES_USER}
-      PGPASSWORD: ${POSTGRES_PASSWORD}
-      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?set BACKUP_AGE_RECIPIENT (age public key) in .env}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
       BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      TZ: ${TZ:-Africa/Tunis}
     volumes:
-      - ./deploy/backup:/scripts:ro
+      # Read-write: SQLite takes a shared lock (and touches the -shm file) to copy consistently.
+      - cabinet-data:/data
       - ./backups:/backups
     depends_on:
-      postgres:
+      backend:
         condition: service_healthy
+    # No network needed: it only reads the volume and writes files.
+    network_mode: none
 
 networks:
   # Shared with Traefik (and your other apps). Only frontend and backend join it.
@@ -136,4 +105,4 @@ networks:
     external: true
 
 volumes:
-  postgres-data:
+  cabinet-data:

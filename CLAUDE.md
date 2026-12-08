@@ -9,7 +9,7 @@ this file in the same commit. The human-facing docs live in `README.md` and `doc
 backend/    Spring Boot 4 + Kotlin, JDK 25, Gradle, SQLite (package tn.cabinet.app)
 frontend/   SvelteKit 2 + Svelte 5 runes, Tailwind 4, shadcn-svelte, Paraglide (French only)
 deploy/     Traefik config, backup/restore scripts      compose.yaml, compose.prod.yaml at the root
-docs/       CONFIGURATION, DEPLOYMENT, ARCHITECTURE, MOBILE
+docs/       CONFIGURATION, DEPLOYMENT, ARCHITECTURE
 ```
 
 ## Commands
@@ -67,6 +67,16 @@ Before saying a change is done, run the checks for the side you touched: `./grad
   - toasts with `svelte-sonner`.
 - **Navigation:** the sidebar comes from `$lib/config/nav.ts`; admin-only groups have `adminOnly: true`.
 - **Security:** keep the CSP in `svelte.config.js` strict. No inline scripts (the theme script is `static/theme-init.js`), no `{@html}` with user content.
+
+## Cabinet features
+
+See `docs/ARCHITECTURE.md` for the design. When touching them:
+
+- **Dates:** visit dates and birth dates are calendar days (`'YYYY-MM-DD'`): parse them with `parseLocalDate`/`formatLocalDate` from `$lib/i18n/format`, never `new Date('YYYY-MM-DD')` (that's UTC midnight). Appointment times are wall-clock (`LocalDateTime`, no zone); compare them with `CabinetClock` on the backend, never `Clock` (UTC).
+- **Sessions** save acts, prescription and next appointment in one request (`VisitService`); keep it one transaction. A `VisitSavedListener` (the catalog learner) runs inside it.
+- **Autocomplete:** the catalog is loaded once into `$lib/catalog/catalog.svelte` and ranked locally (`rank()`); call `catalog.refreshSoon()` after anything that can change it.
+- **Printing:** the print view is `routes/(print)`; positions are mm from `print.*` settings (`$lib/components/print/layout.ts`). A new print setting needs a `Setting` entry and a field in `layout.ts`.
+- **E2E tests** share one account: anything they change on it (password, 2FA) must be restored in a `finally`.
 
 ## Gotchas
 

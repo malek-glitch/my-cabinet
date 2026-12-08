@@ -3,7 +3,7 @@ name: End-to-end
 # The whole stack in Docker (behind Traefik, like the production setup), driven by Playwright.
 on:
   push:
-    branches: [main]
+    branches: [master, main]
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
           sed -i 's/^RATE_LIMIT_ENABLED=.*/RATE_LIMIT_ENABLED=false/' .env
 
       - name: Start the stack
-        run: docker compose --profile app up --detach --build --wait --wait-timeout 300
+        run: docker compose up --detach --build --wait --wait-timeout 300
 
       - uses: actions/setup-node@v7
         with:
@@ -46,7 +46,7 @@ jobs:
           E2E_BASE_URL: http://localhost:8000
 
       - if: failure()
-        run: docker compose --profile app logs --no-color > compose-logs.txt
+        run: docker compose logs --no-color > compose-logs.txt
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -56,4 +56,4 @@ jobs:
             frontend/test-results/
             compose-logs.txt
       - if: always()
-        run: docker compose --profile app down --volumes
+        run: docker compose down --volumes

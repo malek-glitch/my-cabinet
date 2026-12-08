@@ -70,6 +70,7 @@ logging:
 
 app:
   name: ${APP_NAME:My Cabinet}
+  time-zone: ${APP_TIME_ZONE:Africa/Tunis}
   auth:
     jwt-secret: ${JWT_SECRET:}
     issuer: ${JWT_ISSUER:my-cabinet}

@@ -11,6 +11,7 @@ import tn.cabinet.app.audit.AuditActions
 import tn.cabinet.app.audit.AuditService
 import tn.cabinet.app.audit.AuditSubject
 import tn.cabinet.app.patient.service.PatientService
+import tn.cabinet.app.shared.config.CabinetClock
 import tn.cabinet.app.shared.error.BadRequestException
 import tn.cabinet.app.shared.error.ConflictException
 import tn.cabinet.app.shared.error.FieldValidationException
@@ -30,7 +31,6 @@ import tn.cabinet.app.visit.model.Visit
 import tn.cabinet.app.visit.model.VisitAct
 import tn.cabinet.app.visit.repository.VisitRepository
 import java.time.Clock
-import java.time.LocalDateTime
 import java.util.UUID
 
 @Service
@@ -41,6 +41,7 @@ class VisitService(
     private val listeners: List<VisitSavedListener>,
     private val audit: AuditService,
     private val clock: Clock,
+    private val cabinetClock: CabinetClock,
 ) {
     /** Newest first, with acts, prescriptions and booked appointments. */
     @Transactional(readOnly = true)
@@ -151,7 +152,7 @@ class VisitService(
 
     private fun book(visit: Visit, slot: AppointmentSlot): Appointment {
         val startsAt = slot.startsAt!!
-        if (!startsAt.isAfter(LocalDateTime.now(clock))) {
+        if (!startsAt.isAfter(cabinetClock.now())) {
             throw FieldValidationException("nextAppointment.startsAt", "Future", "must be in the future")
         }
         return appointments.save(

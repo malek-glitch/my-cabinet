@@ -10,19 +10,18 @@ import tn.cabinet.app.appointment.model.Appointment
 import tn.cabinet.app.appointment.model.AppointmentStatus
 import tn.cabinet.app.appointment.repository.AppointmentRepository
 import tn.cabinet.app.patient.service.PatientService
+import tn.cabinet.app.shared.config.CabinetClock
 import tn.cabinet.app.shared.error.BadRequestException
 import tn.cabinet.app.shared.error.ConflictException
 import tn.cabinet.app.shared.error.NotFoundException
-import java.time.Clock
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.UUID
 
 @Service
 class AppointmentService(
     private val appointments: AppointmentRepository,
     private val patients: PatientService,
-    private val clock: Clock,
+    private val cabinetClock: CabinetClock,
 ) {
     /** Every appointment from [from] to [to] inclusive (local days), in time order. At most 62 days. */
     @Transactional(readOnly = true)
@@ -40,7 +39,7 @@ class AppointmentService(
         return appointments.findByPatientIdAndStatusAndStartsAtGreaterThanEqualOrderByStartsAtAsc(
             patientId,
             AppointmentStatus.PLANNED,
-            LocalDateTime.now(clock).toLocalDate().atStartOfDay(),
+            cabinetClock.today().atStartOfDay(),
         ).map(AppointmentResponse::of)
     }
 

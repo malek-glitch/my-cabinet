@@ -1,21 +1,37 @@
 #!/bin/sh
-# Restores a dump made by the backup service, replacing the current data.
+# Restores an encrypted backup made by the backup service, replacing the current database.
+# Run from the repository root on the server:
 #
-#   deploy/backup/restore.sh backups/my-cabinet-20260101T030000Z.dump
+#   deploy/backup/restore.sh backups/cabinet-20270101T030000Z.db.gz.age ~/cabinet-backup-key.txt
 #
-# Run from the repository root on the server. The app is stopped during the restore.
+# The second argument is the age private key (age-keygen output). Bring it to the server only
+# for the restore, then delete it again. A plain .db file (already decrypted elsewhere) works
+# too, without a key. The app is stopped during the restore; the database it replaces is kept.
 set -eu
+umask 077
 
-dump=${1:?usage: deploy/backup/restore.sh <file.dump>}
-[ -f "$dump" ] || { echo "No such file: $dump" >&2; exit 1; }
+file=${1:?usage: deploy/backup/restore.sh <backup.db.gz.age | cabinet.db> [age-key.txt]}
+key=${2:-}
+[ -f "$file" ] || { echo "No such file: $file" >&2; exit 1; }
 compose="docker compose -f compose.prod.yaml"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT INT TERM
 
-printf 'This replaces the database with %s. Type "restore" to continue: ' "$dump"
+case "$file" in
+	*.age)
+		[ -n "$key" ] && [ -f "$key" ] || { echo "An encrypted backup needs the age private key as 2nd argument." >&2; exit 1; }
+		$compose run --rm --no-deps -T --entrypoint age -v "$(cd "$(dirname "$key")" && pwd)/$(basename "$key"):/key:ro" \
+			backup -d -i /key < "$file" | gunzip > "$work/cabinet.db"
+		;;
+	*.db) cp "$file" "$work/cabinet.db" ;;
+	*) echo "Expected a .db.gz.age backup or a .db file." >&2; exit 1 ;;
+esac
+
+printf 'This replaces the live database with %s. Type "restore" to continue: ' "$file"
 read -r answer
 [ "$answer" = "restore" ] || { echo "Cancelled."; exit 1; }
 
-$compose stop backend frontend
-# shellcheck disable=SC2016 # expanded inside the container
-$compose exec -T postgres sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$dump"
-$compose start backend frontend
-echo "Restored $dump."
+$compose stop backend
+$compose run --rm --no-deps -T --entrypoint restore-into-volume.sh -v "$work:/restore:ro" backup
+$compose start backend
+echo "Restored $file."
