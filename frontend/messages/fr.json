@@ -88,13 +88,6 @@
 	"common_saved": "Modifications enregistrées",
 	"common_saving": "Enregistrement…",
 	"common_search": "Rechercher",
-	"dashboard_dev_body": "Ce tableau de bord est provisoire. Remplacez-le par vos propres écrans et suivez docs/ARCHITECTURE.md pour ajouter une fonctionnalité de bout en bout.",
-	"dashboard_dev_title": "Construire sur {app}",
-	"dashboard_security_link": "Vérifier la sécurité",
-	"dashboard_security_title": "Sécurité du compte",
-	"dashboard_subtitle": "Voici un aperçu de votre compte.",
-	"dashboard_title": "Tableau de bord",
-	"dashboard_welcome": "Bon retour, {name}",
 	"error_account_disabled": "Ce compte a été désactivé.",
 	"error_file_too_large": "Ce fichier est trop volumineux.",
 	"error_forbidden": "Vous n'avez pas accès à cette ressource.",
@@ -122,7 +115,6 @@
 	"nav_admin_settings": "Paramètres de l'application",
 	"nav_admin_users": "Utilisateurs",
 	"nav_administration": "Administration",
-	"nav_dashboard": "Tableau de bord",
 	"nav_get_started": "Commencer",
 	"nav_open_app": "Ouvrir l'application",
 	"nav_profile": "Profil",
@@ -131,7 +123,6 @@
 	"nav_sign_out": "Se déconnecter",
 	"nav_skip": "Aller au contenu",
 	"nav_toggle_sidebar": "Afficher ou masquer le menu",
-	"nav_workspace": "Espace de travail",
 	"profile_email": "E-mail",
 	"profile_email_hint": "Contactez un administrateur pour changer d'adresse e-mail.",
 	"profile_name": "Nom complet",
@@ -168,22 +159,6 @@
 	"validation_passwords_mismatch": "Les mots de passe ne correspondent pas",
 	"validation_required": "Ce champ est obligatoire",
 	"validation_too_long": "C'est trop long",
-	"sessions_count": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
-			"match": {
-				"countPlural=one": "{count} session active",
-				"countPlural=many": "{count} sessions actives",
-				"countPlural=other": "{count} sessions actives"
-			}
-		}
-	],
 	"users_count": [
 		{
 			"declarations": [
@@ -488,5 +463,58 @@
 	"catalog_delete_body": "Elle ne sera plus proposée pendant la saisie. Les séances déjà enregistrées ne changent pas.",
 	"validation_shortcut": "Un seul mot : lettres et chiffres.",
 	"error_catalog_exists": "Cette entrée existe déjà dans le catalogue.",
-	"error_shortcut_taken": "Ce raccourci est déjà utilisé."
+	"error_shortcut_taken": "Ce raccourci est déjà utilisé.",
+	"nav_agenda": "Agenda",
+	"nav_cabinet": "Cabinet",
+	"agenda_today": "Aujourd'hui",
+	"agenda_previous": "Précédent",
+	"agenda_next": "Suivant",
+	"agenda_go_to_date": "Aller à la date",
+	"agenda_view": "Affichage",
+	"agenda_view_day": "Jour",
+	"agenda_view_week": "Semaine",
+	"agenda_week_of": "Semaine du {date}",
+	"agenda_new": "Nouveau rendez-vous",
+	"agenda_edit": "Modifier le rendez-vous",
+	"agenda_patient": "Patient",
+	"agenda_patient_required": "Choisissez un patient.",
+	"agenda_change_patient": "Changer de patient",
+	"agenda_saved": "Rendez-vous enregistré.",
+	"agenda_deleted": "Rendez-vous supprimé.",
+	"agenda_empty": "Aucun rendez-vous ce jour-là.",
+	"agenda_day_summary": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "{count} rendez-vous à venir",
+				"countPlural=many": "{count} rendez-vous à venir",
+				"countPlural=other": "{count} rendez-vous à venir"
+			}
+		}
+	],
+	"agenda_start_session": "Commencer la séance",
+	"agenda_view_session": "Voir la séance",
+	"agenda_open_file": "Ouvrir le dossier",
+	"agenda_reschedule": "Déplacer ou modifier",
+	"agenda_mark_missed": "Marquer absent",
+	"agenda_mark_cancelled": "Annuler le rendez-vous",
+	"agenda_mark_planned": "Remettre comme prévu",
+	"agenda_status_planned": "Prévu",
+	"agenda_status_done": "Séance faite",
+	"agenda_status_cancelled": "Annulé",
+	"agenda_status_missed": "Absent",
+	"agenda_delete_title": "Supprimer ce rendez-vous ?",
+	"agenda_delete_body": "Il disparaît de l'agenda. Pour garder une trace, préférez « Annuler le rendez-vous ».",
+	"agenda_keys_hint": "Clavier : ← → pour changer de jour, T pour revenir à aujourd'hui.",
+	"patients_upcoming_title": "Prochains rendez-vous",
+	"patients_no_upcoming": "Aucun rendez-vous prévu.",
+	"patients_book": "Prendre RDV",
+	"error_appointment_not_found": "Ce rendez-vous n'existe pas.",
+	"error_appointment_done": "Une séance a déjà été enregistrée pour ce rendez-vous."
 }

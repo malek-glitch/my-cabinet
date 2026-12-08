@@ -3,18 +3,20 @@
 	import ArchiveRestore from '@lucide/svelte/icons/archive-restore';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+	import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Phone from '@lucide/svelte/icons/phone';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import { invalidate } from '$app/navigation';
-	import { toast } from 'svelte-sonner';
 	import { api, call } from '$lib/api/client';
 	import { ApiError, errorMessage } from '$lib/api/errors';
 	import ConfirmDialog from '$lib/components/app/ConfirmDialog.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import Seo from '$lib/components/app/Seo.svelte';
 	import SubmitButton from '$lib/components/app/SubmitButton.svelte';
+	import { timePart } from '$lib/components/agenda/agenda';
+	import AppointmentDialog from '$lib/components/agenda/AppointmentDialog.svelte';
 	import PatientFields from '$lib/components/patients/PatientFields.svelte';
 	import VisitTimeline from '$lib/components/visits/VisitTimeline.svelte';
 	import { formFromPatient, fullName, patientSchema, toRequest } from '$lib/components/patients/schema';
@@ -25,12 +27,15 @@
 	import * as Empty from '$lib/components/ui/empty';
 	import { createForm } from '$lib/forms/form.svelte';
 	import { ageInYears, formatDate, formatLocalDate } from '$lib/i18n/format';
+	import { toast } from 'svelte-sonner';
 	import { m } from '$lib/paraglide/messages';
 
 	let { data } = $props();
 	const patient = $derived(data.patient);
 
 	let editing = $state(false);
+	let booking = $state(false);
+	let bookingKey = $state(0);
 	let confirmingArchive = $state(false);
 	let stale = $state(false);
 
@@ -181,6 +186,49 @@
 				{/if}
 			</Card.Content>
 		</Card.Root>
+		<Card.Root>
+			<Card.Header>
+				<Card.Title class="text-base">{m.patients_upcoming_title()}</Card.Title>
+				{#if !patient.archived}
+					<Card.Action>
+						<Button
+							variant="ghost"
+							size="sm"
+							onclick={() => {
+								bookingKey += 1;
+								booking = true;
+							}}><CalendarPlus />{m.patients_book()}</Button
+						>
+					</Card.Action>
+				{/if}
+			</Card.Header>
+			<Card.Content>
+				{#if data.upcoming.length}
+					<ul class="space-y-2 text-sm">
+						{#each data.upcoming as appointment (appointment.id)}
+							<li>
+								<a
+									href="/agenda?date={appointment.startsAt.slice(0, 10)}"
+									class="-mx-2 block rounded-md px-2 py-1 hover:bg-muted"
+								>
+									<span class="font-medium first-letter:uppercase"
+										>{formatLocalDate(appointment.startsAt.slice(0, 10), {
+											weekday: 'short',
+											day: 'numeric',
+											month: 'short',
+										})}</span
+									>
+									<span class="tabular-nums">· {timePart(appointment.startsAt)}</span>
+									{#if appointment.reason}<span class="block text-muted-foreground">{appointment.reason}</span>{/if}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				{:else}
+					<p class="text-sm text-muted-foreground">{m.patients_no_upcoming()}</p>
+				{/if}
+			</Card.Content>
+		</Card.Root>
 		<p class="px-1 text-xs text-muted-foreground">{m.patients_since({ date: formatDate(patient.createdAt) })}</p>
 	</aside>
 </div>
@@ -212,3 +260,14 @@
 	destructive={false}
 	onConfirm={() => setArchived(true)}
 />
+
+{#key bookingKey}
+	<AppointmentDialog
+		bind:open={booking}
+		patient={{ ...patient, hasObservations: !!patient.observations }}
+		onsaved={async () => {
+			toast.success(m.agenda_saved());
+			await invalidate('app:patient');
+		}}
+	/>
+{/key}

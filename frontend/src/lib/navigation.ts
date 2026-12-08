@@ -2,7 +2,7 @@
  * Accepts only same-site paths, so `?redirect=https://evil.example` (or `//evil.example`)
  * can't turn the login page into an open redirect.
  */
-export function safeRedirect(target: string | null | undefined, fallback = '/dashboard'): string {
+export function safeRedirect(target: string | null | undefined, fallback = '/agenda'): string {
 	if (!target || !target.startsWith('/') || target.startsWith('//') || target.startsWith('/\\')) return fallback;
 	return target;
 }

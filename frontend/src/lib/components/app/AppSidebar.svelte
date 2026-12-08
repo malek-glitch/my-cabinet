@@ -23,7 +23,7 @@
 			<Sidebar.MenuItem>
 				<Sidebar.MenuButton size="lg">
 					{#snippet child({ props })}
-						<a href="/dashboard" {...props}><Logo name={appName} /></a>
+						<a href="/agenda" {...props}><Logo name={appName} /></a>
 					{/snippet}
 				</Sidebar.MenuButton>
 			</Sidebar.MenuItem>

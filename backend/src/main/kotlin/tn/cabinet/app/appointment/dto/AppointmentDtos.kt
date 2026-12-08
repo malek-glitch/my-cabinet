@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import tn.cabinet.app.appointment.model.Appointment
 import tn.cabinet.app.appointment.model.AppointmentStatus
+import tn.cabinet.app.patient.dto.PatientSummary
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -44,4 +45,37 @@ data class AppointmentSlot(
     val durationMin: Int = 30,
     @field:Size(max = 200)
     val reason: String = "",
+)
+
+/** One line of the agenda: the appointment and who's coming. */
+data class AgendaEntry(
+    val appointment: AppointmentResponse,
+    val patient: PatientSummary,
+)
+
+data class CreateAppointmentRequest(
+    @field:NotNull
+    val patientId: UUID? = null,
+    @field:NotNull
+    val startsAt: LocalDateTime? = null,
+    @field:Min(5) @field:Max(480)
+    val durationMin: Int = 30,
+    @field:Size(max = 200)
+    val reason: String = "",
+)
+
+data class UpdateAppointmentRequest(
+    @field:NotNull
+    val startsAt: LocalDateTime? = null,
+    @field:Min(5) @field:Max(480)
+    val durationMin: Int = 30,
+    @field:Size(max = 200)
+    val reason: String = "",
+    @field:NotNull
+    val version: Long? = null,
+)
+
+data class AppointmentStatusRequest(
+    @field:NotNull
+    val status: AppointmentStatus? = null,
 )

@@ -14,5 +14,5 @@ export async function signIn(page: Page, email = ADMIN_EMAIL, password = ADMIN_P
 	await page.getByLabel('E-mail').fill(email);
 	await page.getByLabel('Mot de passe', { exact: true }).fill(password);
 	await page.getByRole('button', { name: 'Se connecter' }).click();
-	await expect(page).toHaveURL(/\/dashboard$/);
+	await expect(page).toHaveURL(/\/agenda/);
 }

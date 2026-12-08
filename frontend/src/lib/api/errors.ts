@@ -59,6 +59,8 @@ const MESSAGES: Record<string, () => string> = {
 	'patient.not_found': m.error_patient_not_found,
 	'visit.not_found': m.error_visit_not_found,
 	'catalog.not_found': m.error_not_found,
+	'appointment.not_found': m.error_appointment_not_found,
+	'appointment.already_done': m.error_appointment_done,
 	'catalog.act_exists': m.error_catalog_exists,
 	'catalog.medicine_exists': m.error_catalog_exists,
 	'catalog.kit_exists': m.error_catalog_exists,

@@ -4,12 +4,12 @@ import { intParam, safeRedirect, withQuery } from './navigation';
 describe('safeRedirect', () => {
 	it.each([
 		['/notes?q=1', '/notes?q=1'],
-		[null, '/dashboard'],
-		['', '/dashboard'],
-		['https://evil.example', '/dashboard'],
-		['//evil.example', '/dashboard'],
-		['/\\evil.example', '/dashboard'],
-		['javascript:alert(1)', '/dashboard'],
+		[null, '/agenda'],
+		['', '/agenda'],
+		['https://evil.example', '/agenda'],
+		['//evil.example', '/agenda'],
+		['/\\evil.example', '/agenda'],
+		['javascript:alert(1)', '/agenda'],
 	])('%s → %s', (target, expected) => {
 		expect(safeRedirect(target)).toBe(expected);
 	});

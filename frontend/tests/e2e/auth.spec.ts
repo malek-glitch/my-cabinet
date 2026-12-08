@@ -17,8 +17,8 @@ test('a wrong password shows an error', async ({ page }) => {
 });
 
 test('a guest is sent to the login page', async ({ page }) => {
-	await page.goto('/dashboard');
-	await expect(page).toHaveURL(/\/login\?redirect=%2Fdashboard/);
+	await page.goto('/agenda');
+	await expect(page).toHaveURL(/\/login\?redirect=%2Fagenda/);
 });
 
 test('there is no public sign-up page', async ({ page }) => {
