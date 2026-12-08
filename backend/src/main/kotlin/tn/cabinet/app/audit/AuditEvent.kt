@@ -60,6 +60,8 @@ object AuditActions {
     const val REFRESH_REUSE_DETECTED = "security.refresh_reuse_detected"
     const val PATIENT_ARCHIVED = "patient.archived"
     const val PATIENT_RESTORED = "patient.restored"
+    const val VISIT_DELETED = "visit.deleted"
+    const val PRESCRIPTION_PRINTED = "prescription.printed"
     const val ADMIN_SETTING_CHANGED = "admin.setting_changed"
     const val ADMIN_BOOTSTRAPPED = "system.admin_bootstrapped"
 }
