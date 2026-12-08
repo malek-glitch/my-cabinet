@@ -13,6 +13,8 @@ data class LoginRequest(
     val email: String = "",
     @field:NotBlank
     val password: String = "",
+    /** The 6-digit code, when two-factor sign-in is on (the first attempt answers 401 `auth.totp_required`). */
+    val code: String? = null,
 )
 
 data class RefreshRequest(

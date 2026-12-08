@@ -1,9 +1,11 @@
 <script lang="ts">
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
+	import Lock from '@lucide/svelte/icons/lock';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import { goto } from '$app/navigation';
+	import { idleLock } from '$lib/auth/idle-lock.svelte';
 	import { session } from '$lib/auth/session.svelte';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import * as Sidebar from '$lib/components/ui/sidebar';
@@ -51,6 +53,10 @@
 						{m.nav_security()}
 					</DropdownMenu.Item>
 					<DropdownMenu.Separator />
+					<DropdownMenu.Item onSelect={() => idleLock.lock()}>
+						<Lock />
+						{m.lock_now()}
+					</DropdownMenu.Item>
 					<DropdownMenu.Item onSelect={signOut}>
 						<LogOut />
 						{m.nav_sign_out()}

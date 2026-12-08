@@ -8,12 +8,8 @@ const user = {
 	id: '00000000-0000-7000-8000-000000000001',
 	email: 'ada@example.com',
 	fullName: 'Ada Lovelace',
-	role: 'USER' as const,
-	locale: 'en',
-	avatarUrl: null,
-	emailVerified: true,
-	hasPassword: true,
-	googleLinked: false,
+	role: 'ADMIN' as const,
+	totpEnabled: false,
 	createdAt: '2026-01-01T00:00:00Z',
 };
 

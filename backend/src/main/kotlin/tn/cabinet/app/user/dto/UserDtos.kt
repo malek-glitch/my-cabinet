@@ -14,12 +14,34 @@ data class MeResponse(
     val email: String,
     val fullName: String,
     val role: Role,
+    val totpEnabled: Boolean,
     val createdAt: Instant,
 ) {
     companion object {
-        fun of(user: User) = MeResponse(user.id, user.email, user.fullName, user.role, user.createdAt)
+        fun of(user: User) = MeResponse(user.id, user.email, user.fullName, user.role, user.totpEnabled, user.createdAt)
     }
 }
+
+data class TotpSetupResponse(
+    /** Base32, for typing into the app by hand. */
+    val secret: String,
+    /** otpauth:// URI, for the QR code. */
+    val uri: String,
+)
+
+data class EnableTotpRequest(
+    @field:NotBlank
+    val secret: String = "",
+    @field:NotBlank
+    val code: String = "",
+    @field:NotBlank
+    val password: String = "",
+)
+
+data class PasswordRequest(
+    @field:NotBlank
+    val password: String = "",
+)
 
 data class UpdateProfileRequest(
     @field:Size(max = 120)

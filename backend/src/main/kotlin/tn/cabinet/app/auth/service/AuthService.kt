@@ -37,6 +37,16 @@ class AuthService(
             throw invalidCredentials()
         }
         if (!user.enabled) throw ForbiddenException("auth.account_disabled", "This account has been disabled")
+        if (user.totpEnabled) {
+            val code = request.code?.takeIf { it.isNotBlank() }
+                ?: throw UnauthorizedException("auth.totp_required", "Enter the code from your authenticator app")
+            val step = Totp.matchingStep(user.totpSecret!!, code, clock.instant())
+            if (step == null || step <= (user.totpLastStep ?: Long.MIN_VALUE)) {
+                audit.recordIndependently(AuditActions.USER_LOGIN_FAILED, target = user, ctx = ctx)
+                throw UnauthorizedException("auth.totp_invalid", "This code is wrong or has already been used")
+            }
+            user.totpLastStep = step
+        }
         if (passwordEncoder.upgradeEncoding(hash)) user.passwordHash = passwordEncoder.encode(request.password)
         user.lastLoginAt = clock.instant()
         audit.record(AuditActions.USER_LOGGED_IN, actor = user, ctx = ctx)

@@ -21,8 +21,8 @@ import kotlin.system.exitProcess
  *
  *     docker compose run --rm backend --reset-password
  *
- * sets a new random password on the account, signs out every device, prints the password
- * once and exits. Sign in with it, then change it under Settings → Security.
+ * sets a new random password on the account, turns two-factor sign-in off, signs out every
+ * device, prints the password once and exits. Sign in with it, then change it under Settings → Security.
  */
 @Component
 @Order(2)
@@ -43,6 +43,8 @@ class PasswordResetCommand(
             val user = users.findFirstByRoleOrderByCreatedAtAsc(Role.ADMIN) ?: return@execute null
             user.passwordHash = passwordEncoder.encode(password)
             user.bumpSecurityVersion()
+            // Losing the password often means losing the phone too: server access is the recovery.
+            user.disableTotp()
             sessions.revokeAll(user.id, "password_reset")
             audit.record(AuditActions.USER_PASSWORD_RESET, target = user)
             stateCache.evict(user.id)
@@ -51,7 +53,7 @@ class PasswordResetCommand(
         if (email == null) {
             System.err.println("No account to reset. Set ADMIN_EMAIL and ADMIN_PASSWORD and start the app once.")
         } else {
-            println("\nPassword reset for $email\nNew password: $password\nEvery device has been signed out. Change this password after signing in.\n")
+            println("\nPassword reset for $email\nNew password: $password\nTwo-factor sign-in is off and every device has been signed out. Change this password after signing in.\n")
         }
         exitProcess(SpringApplication.exit(context, { if (email == null) 1 else 0 }))
     }

@@ -47,6 +47,8 @@ export class ApiError extends Error {
 const MESSAGES: Record<string, () => string> = {
 	network: m.error_network,
 	'auth.invalid_credentials': m.error_invalid_credentials,
+	'auth.totp_invalid': m.error_totp_invalid,
+	'auth.totp_required': m.error_totp_required,
 	'auth.account_disabled': m.error_account_disabled,
 	'auth.refresh_invalid': m.error_session_expired,
 	'auth.refresh_reused': m.error_session_revoked,

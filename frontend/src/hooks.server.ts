@@ -20,6 +20,8 @@ const securityHeaders: Handle = async ({ event, resolve }) => {
 	response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 	response.headers.set('X-Frame-Options', 'DENY');
 	response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+	// A private medical app: keep every page out of search engines.
+	response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 	return response;
 };
 

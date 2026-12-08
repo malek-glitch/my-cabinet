@@ -6,6 +6,11 @@ import org.springframework.transaction.annotation.Transactional
 import tn.cabinet.app.audit.AuditActions
 import tn.cabinet.app.audit.AuditService
 import tn.cabinet.app.auth.service.SessionService
+import tn.cabinet.app.auth.service.Totp
+import tn.cabinet.app.shared.config.AppProperties
+import tn.cabinet.app.shared.error.ConflictException
+import tn.cabinet.app.user.dto.EnableTotpRequest
+import tn.cabinet.app.user.dto.TotpSetupResponse
 import tn.cabinet.app.shared.error.FieldValidationException
 import tn.cabinet.app.shared.error.NotFoundException
 import tn.cabinet.app.shared.security.CurrentUser
@@ -15,6 +20,7 @@ import tn.cabinet.app.user.dto.MeResponse
 import tn.cabinet.app.user.dto.UpdateProfileRequest
 import tn.cabinet.app.user.model.User
 import tn.cabinet.app.user.repository.UserRepository
+import java.time.Clock
 import java.util.UUID
 
 /** What the signed-in user can do to their own account. */
@@ -24,6 +30,8 @@ class UserService(
     private val passwordEncoder: PasswordEncoder,
     private val sessions: SessionService,
     private val audit: AuditService,
+    private val props: AppProperties,
+    private val clock: Clock,
 ) {
     @Transactional(readOnly = true)
     fun me(current: CurrentUser): MeResponse = MeResponse.of(load(current.id))
@@ -63,6 +71,59 @@ class UserService(
         val revoked = sessions.revokeAll(user.id, "signed_out_elsewhere", keep = current.sessionId)
         audit.record(AuditActions.USER_SESSIONS_REVOKED, actor = user, target = user, ctx = ctx, details = mapOf("count" to revoked))
         return revoked
+    }
+
+    /** A fresh secret to scan; nothing is stored until [enableTotp] proves the app has it. */
+    @Transactional(readOnly = true)
+    fun setupTotp(current: CurrentUser): TotpSetupResponse {
+        val user = load(current.id)
+        if (user.totpEnabled) throw ConflictException("totp.already_enabled", "Two-factor sign-in is already on")
+        val secret = Totp.newSecret()
+        return TotpSetupResponse(secret, Totp.otpauthUri(secret, user.email, props.name))
+    }
+
+    @Transactional
+    fun enableTotp(current: CurrentUser, request: EnableTotpRequest, ctx: ClientContext): MeResponse {
+        val user = load(current.id)
+        if (user.totpEnabled) throw ConflictException("totp.already_enabled", "Two-factor sign-in is already on")
+        requirePassword(user, request.password)
+        val secret = request.secret.trim().uppercase()
+        val step = runCatching { Totp.matchingStep(secret, request.code, clock.instant()) }.getOrNull()
+            ?: throw FieldValidationException("code", "Incorrect", "is incorrect")
+        user.totpSecret = secret
+        user.totpEnabledAt = clock.instant()
+        user.totpLastStep = step
+        audit.record(AuditActions.USER_TOTP_ENABLED, actor = user, target = user, ctx = ctx)
+        return MeResponse.of(user)
+    }
+
+    @Transactional
+    fun disableTotp(current: CurrentUser, password: String, ctx: ClientContext): MeResponse {
+        val user = load(current.id)
+        requirePassword(user, password)
+        if (user.totpEnabled) {
+            user.disableTotp()
+            audit.record(AuditActions.USER_TOTP_DISABLED, actor = user, target = user, ctx = ctx)
+        }
+        return MeResponse.of(user)
+    }
+
+    /** The lock screen: checks the password without starting a new session. */
+    @Transactional(readOnly = true)
+    fun verifyPassword(current: CurrentUser, password: String, ctx: ClientContext) {
+        val user = load(current.id)
+        val hash = user.passwordHash
+        if (hash == null || !passwordEncoder.matches(password, hash)) {
+            audit.recordIndependently(AuditActions.USER_UNLOCK_FAILED, target = user, ctx = ctx)
+            throw FieldValidationException("password", "Incorrect", "is incorrect")
+        }
+    }
+
+    private fun requirePassword(user: User, password: String) {
+        val hash = user.passwordHash
+        if (hash == null || !passwordEncoder.matches(password, hash)) {
+            throw FieldValidationException("password", "Incorrect", "is incorrect")
+        }
     }
 
     fun load(id: UUID): User = users.findById(id).orElseThrow { NotFoundException("user.not_found", "User not found") }

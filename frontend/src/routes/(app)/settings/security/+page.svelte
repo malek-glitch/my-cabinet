@@ -11,6 +11,7 @@
 	import PasswordInput from '$lib/components/app/PasswordInput.svelte';
 	import Seo from '$lib/components/app/Seo.svelte';
 	import SubmitButton from '$lib/components/app/SubmitButton.svelte';
+	import TwoFactorCard from '$lib/components/settings/TwoFactorCard.svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -113,6 +114,8 @@
 		</form>
 	</Card.Content>
 </Card.Root>
+
+<TwoFactorCard />
 
 <Card.Root>
 	<Card.Header>

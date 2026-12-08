@@ -40,6 +40,17 @@ class User(
 
     @Column(name = "last_login_at")
     var lastLoginAt: Instant? = null,
+
+    /** Base32 TOTP secret; set only while two-factor sign-in is on. */
+    @Column(name = "totp_secret")
+    var totpSecret: String? = null,
+
+    @Column(name = "totp_enabled_at")
+    var totpEnabledAt: Instant? = null,
+
+    /** Last TOTP time step accepted: an older or equal step is a replay. */
+    @Column(name = "totp_last_step")
+    var totpLastStep: Long? = null,
 ) : BaseEntity() {
 
     @CreationTimestamp
@@ -49,6 +60,14 @@ class User(
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     var updatedAt: Instant = Instant.now()
+
+    val totpEnabled: Boolean get() = totpSecret != null && totpEnabledAt != null
+
+    fun disableTotp() {
+        totpSecret = null
+        totpEnabledAt = null
+        totpLastStep = null
+    }
 
     fun bumpSecurityVersion() {
         securityVersion += 1
