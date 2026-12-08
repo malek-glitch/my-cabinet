@@ -1,5 +1,4 @@
 <script lang="ts">
-	import LocaleSwitcher from '$lib/components/app/LocaleSwitcher.svelte';
 	import Logo from '$lib/components/app/Logo.svelte';
 	import ThemeToggle from '$lib/components/app/ThemeToggle.svelte';
 	import { m } from '$lib/paraglide/messages';
@@ -9,11 +8,10 @@
 
 <div class="flex min-h-svh flex-col bg-muted/40">
 	<header class="flex items-center justify-between px-4 py-3 sm:px-6">
-		<a href="/" class="rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+		<a href="/login" class="rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
 			<Logo name={data.config.appName} />
 		</a>
 		<div class="flex items-center gap-1">
-			<LocaleSwitcher />
 			<ThemeToggle />
 		</div>
 	</header>

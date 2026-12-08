@@ -27,7 +27,7 @@
 				<DropdownMenu.Trigger>
 					{#snippet child({ props })}
 						<Sidebar.MenuButton size="lg" class="data-[state=open]:bg-sidebar-accent" {...props}>
-							<UserAvatar name={user.fullName} src={user.avatarUrl} class="rounded-lg" />
+							<UserAvatar name={user.fullName} class="rounded-lg" />
 							<span class="grid flex-1 text-start text-sm leading-tight">
 								<span class="truncate font-medium">{user.fullName}</span>
 								<span class="truncate text-xs text-muted-foreground">{user.email}</span>

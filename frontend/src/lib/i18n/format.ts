@@ -1,7 +1,7 @@
 import { getLocale } from '$lib/paraglide/runtime';
 
 // Arabic with Latin digits, the common choice in the Maghreb; use 'ar' for Arabic-Indic digits.
-const INTL_LOCALES: Record<string, string> = { fr: 'fr-FR', en: 'en-GB', ar: 'ar-u-nu-latn' };
+const INTL_LOCALES: Record<string, string> = { fr: 'fr-FR' };
 
 const intlLocale = () => INTL_LOCALES[getLocale()] ?? getLocale();
 

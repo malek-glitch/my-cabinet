@@ -19,7 +19,7 @@ export default defineConfig({
 	reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
 	use: {
 		baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:8000',
-		locale: 'en-GB',
+		locale: 'fr-FR',
 		trace: 'retain-on-failure',
 		screenshot: 'only-on-failure',
 		// Optional: a Chromium that's already installed, instead of `npx playwright install`.

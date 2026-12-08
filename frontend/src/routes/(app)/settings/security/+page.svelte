@@ -1,13 +1,12 @@
 <script lang="ts">
 	import Laptop from '@lucide/svelte/icons/laptop';
 	import Smartphone from '@lucide/svelte/icons/smartphone';
-	import { goto, invalidate } from '$app/navigation';
+	import { invalidate } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
 	import { z } from 'zod';
 	import { api, call } from '$lib/api/client';
-	import { ApiError, errorMessage, fieldErrorMessage } from '$lib/api/errors';
+	import { errorMessage } from '$lib/api/errors';
 	import { session } from '$lib/auth/session.svelte';
-	import ConfirmDialog from '$lib/components/app/ConfirmDialog.svelte';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import PasswordInput from '$lib/components/app/PasswordInput.svelte';
 	import Seo from '$lib/components/app/Seo.svelte';
@@ -16,9 +15,8 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as Field from '$lib/components/ui/field';
-	import { Input } from '$lib/components/ui/input';
 	import { createForm } from '$lib/forms/form.svelte';
-	import { password } from '$lib/forms/schemas';
+	import { anyPassword, password } from '$lib/forms/schemas';
 	import { formatDateTime, formatRelative } from '$lib/i18n/format';
 	import { m } from '$lib/paraglide/messages';
 	import { describeUserAgent } from '$lib/user-agent';
@@ -28,16 +26,12 @@
 	const user = $derived(session.user!);
 	const otherSessions = $derived(data.sessions.filter((s) => !s.current).length);
 
-	// --- Password: change it, or set a first one for accounts created with Google or an invitation.
+	// --- Password
 	const passwordForm = createForm({
-		schema: z.object({ currentPassword: z.string(), newPassword: password() }),
+		schema: z.object({ currentPassword: anyPassword(), newPassword: password() }),
 		initial: { currentPassword: '', newPassword: '' },
 		onSubmit: async (values) => {
-			await call(
-				api.PUT('/api/v1/me/password', {
-					body: { currentPassword: user.hasPassword ? values.currentPassword : null, newPassword: values.newPassword },
-				}),
-			);
+			await call(api.PUT('/api/v1/me/password', { body: values }));
 			// The change signs out other devices and invalidates this access token; refresh it now.
 			await session.refresh();
 			await session.reloadUser();
@@ -67,39 +61,14 @@
 			toast.error(errorMessage(error));
 		}
 	}
-
-	// --- Delete account: confirmed with the password, or the email for password-less accounts.
-	let deleting = $state(false);
-	let confirmation = $state('');
-	let deleteError = $state<string | null>(null);
-
-	async function deleteAccount() {
-		deleteError = null;
-		try {
-			await call(
-				api.DELETE('/api/v1/me', {
-					body: user.hasPassword ? { password: confirmation } : { confirmEmail: confirmation },
-				}),
-			);
-		} catch (error) {
-			const field = error instanceof ApiError ? Object.values(error.fields)[0] : undefined;
-			deleteError = field ? fieldErrorMessage(field) : errorMessage(error);
-			throw error;
-		}
-		await goto('/', { replaceState: true });
-		session.clear();
-		toast.success(m.security_deleted());
-	}
 </script>
 
 <Seo title={m.settings_security()} />
 
 <Card.Root>
 	<Card.Header>
-		<Card.Title>{user.hasPassword ? m.security_password_title() : m.security_set_password()}</Card.Title>
-		<Card.Description>
-			{user.hasPassword ? m.security_password_subtitle() : m.security_set_password_subtitle()}
-		</Card.Description>
+		<Card.Title>{m.security_password_title()}</Card.Title>
+		<Card.Description>{m.security_password_subtitle()}</Card.Description>
 	</Card.Header>
 	<Card.Content>
 		<form onsubmit={passwordForm.submit} novalidate class="space-y-6">
@@ -115,18 +84,16 @@
 				aria-hidden="true"
 			/>
 			<Field.Group>
-				{#if user.hasPassword}
-					<Field.Field data-invalid={!!passwordForm.errors.currentPassword}>
-						<Field.Label for="currentPassword">{m.security_current_password()}</Field.Label>
-						<PasswordInput
-							id="currentPassword"
-							autocomplete="current-password"
-							bind:value={passwordForm.values.currentPassword}
-							aria-invalid={!!passwordForm.errors.currentPassword}
-						/>
-						<Field.Error errors={passwordForm.fieldErrors('currentPassword')} />
-					</Field.Field>
-				{/if}
+				<Field.Field data-invalid={!!passwordForm.errors.currentPassword}>
+					<Field.Label for="currentPassword">{m.security_current_password()}</Field.Label>
+					<PasswordInput
+						id="currentPassword"
+						autocomplete="current-password"
+						bind:value={passwordForm.values.currentPassword}
+						aria-invalid={!!passwordForm.errors.currentPassword}
+					/>
+					<Field.Error errors={passwordForm.fieldErrors('currentPassword')} />
+				</Field.Field>
 				<Field.Field data-invalid={!!passwordForm.errors.newPassword}>
 					<Field.Label for="newPassword">{m.security_new_password()}</Field.Label>
 					<PasswordInput
@@ -141,9 +108,7 @@
 				</Field.Field>
 			</Field.Group>
 			<div class="flex justify-end">
-				<SubmitButton busy={passwordForm.submitting}>
-					{user.hasPassword ? m.security_change_password() : m.security_set_password()}
-				</SubmitButton>
+				<SubmitButton busy={passwordForm.submitting}>{m.security_change_password()}</SubmitButton>
 			</div>
 		</form>
 	</Card.Content>
@@ -188,54 +153,3 @@
 		</ul>
 	</Card.Content>
 </Card.Root>
-
-<Card.Root class="border-destructive/40">
-	<Card.Header>
-		<Card.Title>{m.security_danger_title()}</Card.Title>
-		<Card.Description>{m.security_danger_subtitle()}</Card.Description>
-	</Card.Header>
-	<Card.Footer>
-		<Button
-			variant="destructive"
-			onclick={() => {
-				confirmation = '';
-				deleteError = null;
-				deleting = true;
-			}}
-		>
-			{m.security_delete_button()}
-		</Button>
-	</Card.Footer>
-</Card.Root>
-
-<ConfirmDialog
-	bind:open={deleting}
-	title={m.security_delete_confirm_title()}
-	description={m.security_delete_confirm_body()}
-	confirmLabel={m.security_delete_button()}
-	confirmDisabled={!confirmation}
-	onConfirm={deleteAccount}
->
-	<Field.Field data-invalid={!!deleteError}>
-		{#if user.hasPassword}
-			<Field.Label for="delete-confirmation">{m.security_delete_password()}</Field.Label>
-			<PasswordInput
-				id="delete-confirmation"
-				autocomplete="current-password"
-				bind:value={confirmation}
-				aria-invalid={!!deleteError}
-			/>
-		{:else}
-			<Field.Label for="delete-confirmation">{m.security_delete_email()}</Field.Label>
-			<Input
-				id="delete-confirmation"
-				type="email"
-				dir="ltr"
-				bind:value={confirmation}
-				aria-invalid={!!deleteError}
-				placeholder={user.email}
-			/>
-		{/if}
-		{#if deleteError}<Field.Error>{deleteError}</Field.Error>{/if}
-	</Field.Field>
-</ConfirmDialog>

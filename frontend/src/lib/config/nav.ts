@@ -1,8 +1,6 @@
 import FileClock from '@lucide/svelte/icons/file-clock';
-import Gauge from '@lucide/svelte/icons/gauge';
 import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
-import Users from '@lucide/svelte/icons/users';
 import { m } from '$lib/paraglide/messages';
 
 export interface NavItem {
@@ -33,8 +31,6 @@ export const NAVIGATION: NavGroup[] = [
 		label: m.nav_administration,
 		adminOnly: true,
 		items: [
-			{ href: '/admin', label: m.nav_admin_overview, icon: Gauge, exact: true },
-			{ href: '/admin/users', label: m.nav_admin_users, icon: Users },
 			{ href: '/admin/settings', label: m.nav_admin_settings, icon: SlidersHorizontal },
 			{ href: '/admin/audit', label: m.nav_admin_audit, icon: FileClock },
 		],

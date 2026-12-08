@@ -12,12 +12,6 @@ export const ssr = !__SPA__;
 /** Used when the API can't be reached, so public pages still render. */
 const FALLBACK_CONFIG: PublicConfig = {
 	appName: APP_NAME,
-	registrationEnabled: true,
-	requireVerifiedEmail: true,
-	googleClientId: null,
-	storageEnabled: false,
-	locales: ['fr', 'en', 'ar'],
-	defaultLocale: 'fr',
 	settings: {},
 };
 

@@ -28,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: "25"
       - uses: gradle/actions/setup-gradle@v6
-      # Unit tests plus integration tests against real PostgreSQL and RustFS (Testcontainers).
+      # Unit tests plus integration tests against a real SQLite file.
       - run: ./gradlew build
       - if: failure()
         uses: actions/upload-artifact@v7

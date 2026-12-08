@@ -6,7 +6,6 @@
 	import PageHeader from '$lib/components/app/PageHeader.svelte';
 	import Seo from '$lib/components/app/Seo.svelte';
 	import StatValue from '$lib/components/app/StatValue.svelte';
-	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { m } from '$lib/paraglide/messages';
@@ -28,13 +27,6 @@
 				{m.dashboard_security_title()}
 			</Card.Description>
 			<StatValue value={data.sessionCount} label={(count) => m.sessions_count({ count })} />
-			<Card.Action>
-				{#if session.user?.emailVerified}
-					<Badge variant="secondary">{m.dashboard_email_verified()}</Badge>
-				{:else}
-					<Badge variant="destructive">{m.dashboard_email_unverified()}</Badge>
-				{/if}
-			</Card.Action>
 		</Card.Header>
 		<Card.Footer>
 			<Button variant="outline" size="sm" href="/settings/security">
