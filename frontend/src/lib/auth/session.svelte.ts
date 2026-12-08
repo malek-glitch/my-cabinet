@@ -8,7 +8,7 @@ export type TokenResponse = components['schemas']['TokenResponse'];
 
 /** Refresh this long before the access token expires, so requests never race its expiry. */
 const EXPIRY_MARGIN_MS = 60_000;
-const REFRESH_LOCK = 'liftoff-session-refresh';
+const REFRESH_LOCK = 'my-cabinet-session-refresh';
 
 const expiresSoon = (iso: string) => Date.parse(iso) - Date.now() < EXPIRY_MARGIN_MS;
 

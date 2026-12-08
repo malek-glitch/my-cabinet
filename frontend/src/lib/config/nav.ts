@@ -1,7 +1,6 @@
 import FileClock from '@lucide/svelte/icons/file-clock';
 import Gauge from '@lucide/svelte/icons/gauge';
 import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
-import NotebookPen from '@lucide/svelte/icons/notebook-pen'; // [example:notes]
 import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 import Users from '@lucide/svelte/icons/users';
 import { m } from '$lib/paraglide/messages';
@@ -28,7 +27,6 @@ export const NAVIGATION: NavGroup[] = [
 		items: [
 			{ href: '/dashboard', label: m.nav_dashboard, icon: LayoutDashboard },
 			// Add your pages here.
-			{ href: '/notes', label: m.nav_notes, icon: NotebookPen }, // [example:notes]
 		],
 	},
 	{

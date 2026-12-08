@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 export const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? 'http://localhost:8025';
-export const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'admin@liftoff.local';
+export const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? 'admin@my-cabinet.local';
 export const ADMIN_PASSWORD = process.env.E2E_ADMIN_PASSWORD ?? 'change-me-admin-password';
 export const PASSWORD = 'correct-horse-battery-staple';
 

@@ -1,5 +1,5 @@
 # A minimal Traefik for a server that doesn't have one yet. It routes whatever the .yml files
-# in ./dynamic/ describe (copy deploy/traefik/liftoff.yml there) and gets Let's Encrypt
+# in ./dynamic/ describe (copy deploy/traefik/my-cabinet.yml there) and gets Let's Encrypt
 # certificates for them. Replace the email below.
 api:
   dashboard: false

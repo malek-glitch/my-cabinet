@@ -6,15 +6,15 @@
 #                                             the whole stack in containers at http://localhost:8000
 #
 # Production uses compose.prod.yaml (see docs/DEPLOYMENT.md). Variables come from .env.
-name: ${COMPOSE_PROJECT_NAME:-liftoff}
+name: ${COMPOSE_PROJECT_NAME:-my-cabinet}
 
 services:
   postgres:
     image: postgres:18-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-liftoff}
-      POSTGRES_USER: ${POSTGRES_USER:-liftoff}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-liftoff}
+      POSTGRES_DB: ${POSTGRES_DB:-my_cabinet}
+      POSTGRES_USER: ${POSTGRES_USER:-my_cabinet}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-my-cabinet}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
@@ -41,8 +41,8 @@ services:
     profiles: [storage]
     image: rustfs/rustfs:1.0.0
     environment:
-      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-liftoff}
-      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY:-liftoff-dev-secret}
+      RUSTFS_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-my-cabinet}
+      RUSTFS_SECRET_KEY: ${STORAGE_SECRET_KEY:-my-cabinet-dev-secret}
       RUSTFS_CONSOLE_ENABLE: "true"
     ports:
       - "${RUSTFS_PORT:-9000}:9000"
@@ -60,24 +60,24 @@ services:
     profiles: [app]
     build: ./backend
     environment:
-      APP_NAME: ${APP_NAME:-Liftoff}
+      APP_NAME: ${APP_NAME:-My Cabinet}
       APP_URL: http://localhost:${APP_PORT:-8000}
-      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-liftoff}
-      DATABASE_USER: ${POSTGRES_USER:-liftoff}
-      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-liftoff}
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-my_cabinet}
+      DATABASE_USER: ${POSTGRES_USER:-my_cabinet}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-my-cabinet}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       AUTH_REQUIRE_VERIFIED_EMAIL: ${AUTH_REQUIRE_VERIFIED_EMAIL:-true}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       MAIL_HOST: mailpit
       MAIL_PORT: "1025"
-      MAIL_FROM: ${MAIL_FROM:-Liftoff <no-reply@liftoff.local>}
+      MAIL_FROM: ${MAIL_FROM:-My Cabinet <no-reply@my-cabinet.local>}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       STORAGE_ENABLED: ${STORAGE_ENABLED:-false}
       STORAGE_ENDPOINT: http://rustfs:9000
-      STORAGE_BUCKET: ${STORAGE_BUCKET:-liftoff}
-      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-liftoff}
-      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-liftoff-dev-secret}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-my-cabinet}
+      STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-my-cabinet}
+      STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-my-cabinet-dev-secret}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
     depends_on:
       postgres:

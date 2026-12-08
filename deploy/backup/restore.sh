@@ -1,7 +1,7 @@
 #!/bin/sh
 # Restores a dump made by the backup service, replacing the current data.
 #
-#   deploy/backup/restore.sh backups/liftoff-20260101T030000Z.dump
+#   deploy/backup/restore.sh backups/my-cabinet-20260101T030000Z.dump
 #
 # Run from the repository root on the server. The app is stopped during the restore.
 set -eu

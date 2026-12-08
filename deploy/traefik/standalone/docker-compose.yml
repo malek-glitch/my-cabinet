@@ -2,10 +2,10 @@
 #
 #   docker network create edge          # once: apps join it to be reachable
 #   mkdir -p dynamic letsencrypt
-#   cp ../liftoff.yml dynamic/          # then edit the domain inside
+#   cp ../my-cabinet.yml dynamic/          # then edit the domain inside
 #   docker compose up -d
 #
-# Already running Traefik? Skip this folder and just copy ../liftoff.yml into its dynamic directory.
+# Already running Traefik? Skip this folder and just copy ../my-cabinet.yml into its dynamic directory.
 services:
   traefik:
     image: traefik:v3.5

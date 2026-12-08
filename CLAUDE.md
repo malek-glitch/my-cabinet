@@ -6,7 +6,7 @@ this file in the same commit. The human-facing docs live in `README.md` and `doc
 ## Layout
 
 ```
-backend/    Spring Boot 4 + Kotlin, JDK 25, Gradle (package tech.astro.liftoff)
+backend/    Spring Boot 4 + Kotlin, JDK 25, Gradle (package tn.cabinet.app)
 frontend/   SvelteKit 2 + Svelte 5 runes, Tailwind 4, shadcn-svelte, Paraglide
 deploy/     Traefik config, backup/restore scripts      compose.yaml, compose.prod.yaml at the root
 docs/       CONFIGURATION, DEPLOYMENT, ARCHITECTURE, MOBILE
@@ -45,7 +45,7 @@ Before saying a change is done, run the checks for the side you touched: `./grad
 - **Tests:**
   - integration tests extend `support/IntegrationTest` (MockMvc, PostgreSQL 18 Testcontainer, captured mail);
   - unit tests use MockK;
-  - the test admin is `admin@liftoff.test` / `Admin-Password-1`.
+  - the test admin is `admin@my-cabinet.test` / `Admin-Password-1`.
 - **Jackson 3** (`tools.jackson`) is the API's JSON library. The Jackson 2 Kotlin module is only there so springdoc marks non-null fields as required.
 
 ## Frontend conventions

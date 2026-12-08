@@ -1,7 +1,6 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import BookOpen from '@lucide/svelte/icons/book-open';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen'; // [example:notes]
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import { session } from '$lib/auth/session.svelte';
 	import PageHeader from '$lib/components/app/PageHeader.svelte';
@@ -44,24 +43,6 @@
 			</Button>
 		</Card.Footer>
 	</Card.Root>
-
-	<!-- [example:notes] -->
-	<Card.Root>
-		<Card.Header>
-			<Card.Description class="flex items-center gap-2">
-				<NotebookPen class="size-4" />
-				{m.dashboard_notes_title()}
-			</Card.Description>
-			<StatValue value={data.noteCount} label={(count) => m.notes_count({ count })} />
-		</Card.Header>
-		<Card.Footer>
-			<Button variant="outline" size="sm" href="/notes">
-				{m.dashboard_notes_link()}
-				<ArrowRight class="rtl:rotate-180" />
-			</Button>
-		</Card.Footer>
-	</Card.Root>
-	<!-- [/example:notes] -->
 
 	<Card.Root>
 		<Card.Header>

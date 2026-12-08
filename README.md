@@ -1,4 +1,4 @@
-# Liftoff
+# My Cabinet
 
 A full-stack starter for web apps: a **Spring Boot 4 + Kotlin** API, a **SvelteKit + Svelte 5**
 frontend and **PostgreSQL 18**. Accounts, roles, administration, emails, file storage, three
@@ -80,7 +80,7 @@ cd backend && ./gradlew bootRun             # API on http://localhost:8080
 cd frontend && npm install && npm run dev   # app on http://localhost:5173
 ```
 
-Sign in as `admin@liftoff.local` with password `change-me-admin-password` (both set in `.env`).
+Sign in as `admin@my-cabinet.local` with password `change-me-admin-password` (both set in `.env`).
 Accounts you register get their confirmation email in Mailpit, at http://localhost:8025.
 
 To run everything in containers instead, start the stack behind a Traefik proxy, like production:
@@ -121,7 +121,7 @@ to turn uploads on.
 ```
 .
 ├── backend/                 Spring Boot API (Kotlin)
-│   └── src/main/kotlin/tech/astro/liftoff/
+│   └── src/main/kotlin/tn/cabinet/app/
 │       ├── auth/            sign-in, tokens, sessions, email links, Google
 │       ├── user/            accounts and the /me endpoints
 │       ├── admin/           user management and stats

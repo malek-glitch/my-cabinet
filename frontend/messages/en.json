@@ -137,8 +137,6 @@
 	"dashboard_dev_title": "Building on {app}",
 	"dashboard_email_unverified": "Email not confirmed",
 	"dashboard_email_verified": "Email confirmed",
-	"dashboard_notes_link": "Open notes",
-	"dashboard_notes_title": "Notes",
 	"dashboard_security_link": "Review security",
 	"dashboard_security_title": "Account security",
 	"dashboard_subtitle": "Here's an overview of your account.",
@@ -204,7 +202,6 @@
 	"nav_administration": "Administration",
 	"nav_dashboard": "Dashboard",
 	"nav_get_started": "Get started",
-	"nav_notes": "Notes",
 	"nav_open_app": "Open the app",
 	"nav_profile": "Profile",
 	"nav_security": "Security",
@@ -213,24 +210,6 @@
 	"nav_skip": "Skip to content",
 	"nav_toggle_sidebar": "Toggle sidebar",
 	"nav_workspace": "Workspace",
-	"notes_back": "All notes",
-	"notes_created": "Note created",
-	"notes_delete_body": "This can't be undone.",
-	"notes_delete_title": "Delete this note?",
-	"notes_deleted": "Note deleted",
-	"notes_empty_body": "Create your first note to see how the example module works.",
-	"notes_empty_title": "No notes yet",
-	"notes_field_content": "Content",
-	"notes_field_pinned": "Pin to the top",
-	"notes_field_title": "Title",
-	"notes_new": "New note",
-	"notes_no_results": "No notes match your search.",
-	"notes_pinned": "Pinned",
-	"notes_saved": "Note saved",
-	"notes_search": "Search notes…",
-	"notes_subtitle": "Your private notes. This module is an example to copy for your own features.",
-	"notes_title": "Notes",
-	"notes_updated": "Updated {time}",
 	"profile_avatar": "Photo",
 	"profile_avatar_hint": "JPEG, PNG, WebP or GIF, up to 5 MB.",
 	"profile_avatar_remove": "Remove photo",
@@ -285,21 +264,6 @@
 	"validation_passwords_mismatch": "The passwords don't match",
 	"validation_required": "This field is required",
 	"validation_too_long": "This is too long",
-	"notes_count": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
-			"match": {
-				"countPlural=one": "{count} note",
-				"countPlural=other": "{count} notes"
-			}
-		}
-	],
 	"sessions_count": [
 		{
 			"declarations": [

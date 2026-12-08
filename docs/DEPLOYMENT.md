@@ -7,8 +7,8 @@ your apps:
 
 ```
                        ┌────────── Docker network `edge` ──────────┐
- Internet ─ 443 ─ Traefik ─┬─ /api/*   → liftoff-backend:8080       │
-          ─  80 ─ (shared) └─ the rest → liftoff-frontend:3000      │
+ Internet ─ 443 ─ Traefik ─┬─ /api/*   → my-cabinet-backend:8080       │
+          ─  80 ─ (shared) └─ the rest → my-cabinet-frontend:3000      │
                        └───────────────────────────────────────────┘
                               app network: postgres · rustfs (opt) · backup (daily pg_dump)
 ```
@@ -118,8 +118,8 @@ If you already run Traefik with a file provider and an `edge` network (as in `/s
 
 ```bash
 docker network inspect edge >/dev/null 2>&1 || docker network create edge
-cp deploy/traefik/liftoff.yml /srv/traefik/dynamic/liftoff.yml
-sed -i 's/app.example.com/YOUR.DOMAIN/g' /srv/traefik/dynamic/liftoff.yml
+cp deploy/traefik/my-cabinet.yml /srv/traefik/dynamic/my-cabinet.yml
+sed -i 's/app.example.com/YOUR.DOMAIN/g' /srv/traefik/dynamic/my-cabinet.yml
 ```
 
 Traefik watches that directory and picks the file up at once. The file assumes entry points
@@ -132,7 +132,7 @@ If you have no Traefik yet:
 docker network create edge
 cd deploy/traefik/standalone
 mkdir -p dynamic letsencrypt
-cp ../liftoff.yml dynamic/ && sed -i 's/app.example.com/YOUR.DOMAIN/g' dynamic/liftoff.yml
+cp ../my-cabinet.yml dynamic/ && sed -i 's/app.example.com/YOUR.DOMAIN/g' dynamic/my-cabinet.yml
 sed -i 's/you@example.com/YOUR@EMAIL/' traefik.yml        # Let's Encrypt contact
 docker compose up -d && cd ../../..
 ```

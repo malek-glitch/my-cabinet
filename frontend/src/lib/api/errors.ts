@@ -61,7 +61,6 @@ const MESSAGES: Record<string, () => string> = {
 	'auth.unauthorized': m.error_session_expired,
 	'auth.invalid_token': m.error_session_expired,
 	'request.not_found': m.error_not_found,
-	'note.not_found': m.error_not_found, // [example:notes]
 	'user.not_found': m.error_not_found,
 	'session.not_found': m.error_not_found,
 	'request.rate_limited': m.error_rate_limited,

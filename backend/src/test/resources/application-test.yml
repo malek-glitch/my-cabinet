@@ -9,7 +9,7 @@ app:
   google:
     client-id: test-google-client-id
   admin:
-    email: admin@liftoff.test
+    email: admin@my-cabinet.test
     password: Admin-Password-1
 
 spring:

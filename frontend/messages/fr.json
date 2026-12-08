@@ -137,8 +137,6 @@
 	"dashboard_dev_title": "Construire sur {app}",
 	"dashboard_email_unverified": "E-mail non confirmé",
 	"dashboard_email_verified": "E-mail confirmé",
-	"dashboard_notes_link": "Ouvrir les notes",
-	"dashboard_notes_title": "Notes",
 	"dashboard_security_link": "Vérifier la sécurité",
 	"dashboard_security_title": "Sécurité du compte",
 	"dashboard_subtitle": "Voici un aperçu de votre compte.",
@@ -204,7 +202,6 @@
 	"nav_administration": "Administration",
 	"nav_dashboard": "Tableau de bord",
 	"nav_get_started": "Commencer",
-	"nav_notes": "Notes",
 	"nav_open_app": "Ouvrir l'application",
 	"nav_profile": "Profil",
 	"nav_security": "Sécurité",
@@ -213,24 +210,6 @@
 	"nav_skip": "Aller au contenu",
 	"nav_toggle_sidebar": "Afficher ou masquer le menu",
 	"nav_workspace": "Espace de travail",
-	"notes_back": "Toutes les notes",
-	"notes_created": "Note créée",
-	"notes_delete_body": "Cette action est irréversible.",
-	"notes_delete_title": "Supprimer cette note ?",
-	"notes_deleted": "Note supprimée",
-	"notes_empty_body": "Créez votre première note pour voir comment fonctionne le module d'exemple.",
-	"notes_empty_title": "Aucune note pour l'instant",
-	"notes_field_content": "Contenu",
-	"notes_field_pinned": "Épingler en haut",
-	"notes_field_title": "Titre",
-	"notes_new": "Nouvelle note",
-	"notes_no_results": "Aucune note ne correspond à votre recherche.",
-	"notes_pinned": "Épinglée",
-	"notes_saved": "Note enregistrée",
-	"notes_search": "Rechercher dans les notes…",
-	"notes_subtitle": "Vos notes privées. Ce module est un exemple à reproduire pour vos propres fonctionnalités.",
-	"notes_title": "Notes",
-	"notes_updated": "Modifiée {time}",
 	"profile_avatar": "Photo",
 	"profile_avatar_hint": "JPEG, PNG, WebP ou GIF, 5 Mo maximum.",
 	"profile_avatar_remove": "Retirer la photo",
@@ -285,22 +264,6 @@
 	"validation_passwords_mismatch": "Les mots de passe ne correspondent pas",
 	"validation_required": "Ce champ est obligatoire",
 	"validation_too_long": "C'est trop long",
-	"notes_count": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
-			"match": {
-				"countPlural=one": "{count} note",
-				"countPlural=many": "{count} notes",
-				"countPlural=other": "{count} notes"
-			}
-		}
-	],
 	"sessions_count": [
 		{
 			"declarations": [

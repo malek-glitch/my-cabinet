@@ -20,18 +20,18 @@ Format rules for `.env`:
 
 | Variable | Default | Used by | Purpose |
 |---|---|---|---|
-| `APP_NAME` | `Liftoff` | backend | Display name, in the app and in emails. |
+| `APP_NAME` | `My Cabinet` | backend | Display name, in the app and in emails. |
 | `APP_URL` | `http://localhost:5173` | backend | Public URL of the web app, used to build email links. Compose sets it for you (`http://localhost:8000`, or `https://APP_DOMAIN` in production). |
-| `APP_DOMAIN` | | `compose.prod.yaml` | Your domain, e.g. `app.example.com`. `APP_URL` and `ORIGIN` derive from it. Put the same domain in `deploy/traefik/liftoff.yml`, which Traefik reads. |
-| `COMPOSE_PROJECT_NAME` | `liftoff` | Compose | Prefix for container and volume names. |
+| `APP_DOMAIN` | | `compose.prod.yaml` | Your domain, e.g. `app.example.com`. `APP_URL` and `ORIGIN` derive from it. Put the same domain in `deploy/traefik/my-cabinet.yml`, which Traefik reads. |
+| `COMPOSE_PROJECT_NAME` | `my-cabinet` | Compose | Prefix for container and volume names. |
 
 ### Database
 
 | Variable | Default | Used by | Purpose |
 |---|---|---|---|
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `liftoff` | postgres container | Created on the first start of an empty volume. Changing them later doesn't change an existing database. |
-| `DATABASE_URL` | `jdbc:postgresql://localhost:5432/liftoff` | backend (`bootRun`) | JDBC URL. Compose builds it from the `POSTGRES_*` values. |
-| `DATABASE_USER`, `DATABASE_PASSWORD` | `liftoff` | backend (`bootRun`) | Credentials; keep them equal to `POSTGRES_USER` / `POSTGRES_PASSWORD`. |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `my-cabinet` | postgres container | Created on the first start of an empty volume. Changing them later doesn't change an existing database. |
+| `DATABASE_URL` | `jdbc:postgresql://localhost:5432/my_cabinet` | backend (`bootRun`) | JDBC URL. Compose builds it from the `POSTGRES_*` values. |
+| `DATABASE_USER`, `DATABASE_PASSWORD` | `my-cabinet` | backend (`bootRun`) | Credentials; keep them equal to `POSTGRES_USER` / `POSTGRES_PASSWORD`. |
 | `DATABASE_POOL_SIZE` | `10` | backend | Maximum JDBC connections. |
 | `POSTGRES_PORT` | `5432` | `compose.yaml` | Host port in development. |
 
@@ -40,7 +40,7 @@ Format rules for `.env`:
 | Variable | Default | Purpose |
 |---|---|---|
 | `JWT_SECRET` | none, **required** | Signs access tokens. At least 32 characters. Generate with `openssl rand -base64 48`. Changing it is invisible to users: their apps get new access tokens with their refresh tokens. In production, example values are refused at startup. |
-| `JWT_ISSUER` | `liftoff` | `iss` claim of access tokens. |
+| `JWT_ISSUER` | `my-cabinet` | `iss` claim of access tokens. |
 | `JWT_ACCESS_TTL` | `15m` | Lifetime of an access token. |
 | `JWT_REFRESH_TTL` | `30d` | A session ends after this long without use; each use extends it. |
 | `AUTH_REQUIRE_VERIFIED_EMAIL` | `true` | Users must confirm their email before signing in. With `false`, new accounts are signed in at once and see a reminder banner. |
@@ -58,7 +58,7 @@ Durations use Spring's format: `30s`, `15m`, `2h`, `30d`.
 | `MAIL_USERNAME`, `MAIL_PASSWORD` | empty | SMTP credentials. |
 | `MAIL_SMTP_AUTH` | `false` (dev), `true` (prod) | Send credentials. |
 | `MAIL_SMTP_STARTTLS` | `false` (dev), `true` (prod) | Upgrade to TLS (port 587). |
-| `MAIL_FROM` | `Liftoff <no-reply@liftoff.local>` | Sender. Use an address on a domain you've set up for sending ([deliverability](DEPLOYMENT.md#email-deliverability)). |
+| `MAIL_FROM` | `My Cabinet <no-reply@my-cabinet.local>` | Sender. Use an address on a domain you've set up for sending ([deliverability](DEPLOYMENT.md#email-deliverability)). |
 
 ### File storage (optional)
 
@@ -67,7 +67,7 @@ Durations use Spring's format: `30s`, `15m`, `2h`, `30d`.
 | `STORAGE_ENABLED` | `false` | Turns on uploads (profile photos). Off: the upload buttons are hidden. |
 | `STORAGE_ENDPOINT` | `http://localhost:9000` | S3 endpoint. Empty means AWS S3 itself. |
 | `STORAGE_REGION` | `us-east-1` | Region; most S3-compatible servers accept any value. |
-| `STORAGE_BUCKET` | `liftoff` | Bucket, created at startup if missing. |
+| `STORAGE_BUCKET` | `my-cabinet` | Bucket, created at startup if missing. |
 | `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | | Credentials. With the bundled RustFS, these are also its root credentials. |
 | `STORAGE_PUBLIC_BASE_URL` | empty | Empty: the API streams files at `/api/v1/files/public/...`, and the bucket stays private. Set it to serve files from a CDN or a public bucket instead. |
 
@@ -93,7 +93,7 @@ Durations use Spring's format: `30s`, `15m`, `2h`, `30d`.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `BACKEND_IMAGE`, `FRONTEND_IMAGE` | `liftoff-backend`, `liftoff-frontend` | Image names. Point them at the images CI publishes (`ghcr.io/<owner>/<repo>-backend`) to deploy without building on the server. |
+| `BACKEND_IMAGE`, `FRONTEND_IMAGE` | `my-cabinet-backend`, `my-cabinet-frontend` | Image names. Point them at the images CI publishes (`ghcr.io/<owner>/<repo>-backend`) to deploy without building on the server. |
 | `APP_VERSION` | `latest` | Image tag, e.g. `1.4.0`. |
 | `BACKEND_MEMORY`, `FRONTEND_MEMORY` | `1g`, `512m` | Container memory limits. The JVM heap is 75% of the backend's limit. |
 | `BACKUP_RETENTION_DAYS` | `14` | Days of database dumps to keep in `./backups`. |

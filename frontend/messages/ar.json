@@ -137,8 +137,6 @@
 	"dashboard_dev_title": "البناء على {app}",
 	"dashboard_email_unverified": "البريد الإلكتروني غير مؤكَّد",
 	"dashboard_email_verified": "البريد الإلكتروني مؤكَّد",
-	"dashboard_notes_link": "فتح الملاحظات",
-	"dashboard_notes_title": "الملاحظات",
 	"dashboard_security_link": "مراجعة الأمان",
 	"dashboard_security_title": "أمان الحساب",
 	"dashboard_subtitle": "إليك نظرة عامة على حسابك.",
@@ -204,7 +202,6 @@
 	"nav_administration": "الإدارة",
 	"nav_dashboard": "لوحة التحكم",
 	"nav_get_started": "ابدأ الآن",
-	"nav_notes": "الملاحظات",
 	"nav_open_app": "فتح التطبيق",
 	"nav_profile": "الملف الشخصي",
 	"nav_security": "الأمان",
@@ -213,24 +210,6 @@
 	"nav_skip": "الانتقال إلى المحتوى",
 	"nav_toggle_sidebar": "إظهار القائمة الجانبية أو إخفاؤها",
 	"nav_workspace": "مساحة العمل",
-	"notes_back": "كل الملاحظات",
-	"notes_created": "تم إنشاء الملاحظة",
-	"notes_delete_body": "لا يمكن التراجع عن هذا الإجراء.",
-	"notes_delete_title": "حذف هذه الملاحظة؟",
-	"notes_deleted": "تم حذف الملاحظة",
-	"notes_empty_body": "أنشئ ملاحظتك الأولى لترى كيف تعمل الوحدة النموذجية.",
-	"notes_empty_title": "لا توجد ملاحظات بعد",
-	"notes_field_content": "المحتوى",
-	"notes_field_pinned": "تثبيت في الأعلى",
-	"notes_field_title": "العنوان",
-	"notes_new": "ملاحظة جديدة",
-	"notes_no_results": "لا توجد ملاحظات مطابقة لبحثك.",
-	"notes_pinned": "مثبّتة",
-	"notes_saved": "تم حفظ الملاحظة",
-	"notes_search": "البحث في الملاحظات…",
-	"notes_subtitle": "ملاحظاتك الخاصة. هذه الوحدة مثال يمكنك نسخه لميزاتك.",
-	"notes_title": "الملاحظات",
-	"notes_updated": "عُدّلت {time}",
 	"profile_avatar": "الصورة",
 	"profile_avatar_hint": "JPEG أو PNG أو WebP أو GIF، بحد أقصى 5 ميغابايت.",
 	"profile_avatar_remove": "إزالة الصورة",
@@ -285,25 +264,6 @@
 	"validation_passwords_mismatch": "كلمتا المرور غير متطابقتين",
 	"validation_required": "هذا الحقل مطلوب",
 	"validation_too_long": "النص طويل جدًا",
-	"notes_count": [
-		{
-			"declarations": [
-				"input count",
-				"local countPlural = count: plural"
-			],
-			"selectors": [
-				"countPlural"
-			],
-			"match": {
-				"countPlural=zero": "لا توجد ملاحظات",
-				"countPlural=one": "ملاحظة واحدة",
-				"countPlural=two": "ملاحظتان",
-				"countPlural=few": "{count} ملاحظات",
-				"countPlural=many": "{count} ملاحظة",
-				"countPlural=other": "{count} ملاحظة"
-			}
-		}
-	],
 	"sessions_count": [
 		{
 			"declarations": [

@@ -3,7 +3,7 @@
 # HTTPS certificates. No Traefik yet? deploy/traefik/standalone/ starts one.
 #
 #   docker network create edge        once per server, if it doesn't exist
-#   cp deploy/traefik/liftoff.yml <traefik dynamic dir>/     and edit the domain inside
+#   cp deploy/traefik/my-cabinet.yml <traefik dynamic dir>/     and edit the domain inside
 #
 # Put COMPOSE_FILE=compose.prod.yaml in the server's .env (add :deploy/compose.storage.yaml
 # for RustFS uploads); then plain `docker compose` commands use it:
@@ -12,7 +12,7 @@
 #   docker compose pull && docker compose up -d      or run images built by CI (BACKEND_IMAGE, ...)
 #
 # Step by step: docs/DEPLOYMENT.md. Every variable: docs/CONFIGURATION.md.
-name: ${COMPOSE_PROJECT_NAME:-liftoff}
+name: ${COMPOSE_PROJECT_NAME:-my-cabinet}
 
 x-restart: &restart
   restart: unless-stopped
@@ -44,11 +44,11 @@ services:
 
   backend:
     <<: [*restart, *logging]
-    image: ${BACKEND_IMAGE:-liftoff-backend}:${APP_VERSION:-latest}
+    image: ${BACKEND_IMAGE:-my-cabinet-backend}:${APP_VERSION:-latest}
     build: ./backend
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      APP_NAME: ${APP_NAME:-Liftoff}
+      APP_NAME: ${APP_NAME:-My Cabinet}
       APP_URL: https://${APP_DOMAIN:?set APP_DOMAIN in .env}
       DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       DATABASE_USER: ${POSTGRES_USER}
@@ -70,7 +70,7 @@ services:
       STORAGE_ENABLED: ${STORAGE_ENABLED:-false}
       STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-http://rustfs:9000}
       STORAGE_REGION: ${STORAGE_REGION:-us-east-1}
-      STORAGE_BUCKET: ${STORAGE_BUCKET:-liftoff}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:-my-cabinet}
       STORAGE_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
       STORAGE_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
       STORAGE_PUBLIC_BASE_URL: ${STORAGE_PUBLIC_BASE_URL:-}
@@ -81,9 +81,9 @@ services:
         condition: service_healthy
     networks:
       default:
-        aliases: [liftoff-backend]
+        aliases: [my-cabinet-backend]
       edge:
-        aliases: [liftoff-backend]
+        aliases: [my-cabinet-backend]
     deploy:
       resources:
         limits:
@@ -91,21 +91,21 @@ services:
 
   frontend:
     <<: [*restart, *logging]
-    image: ${FRONTEND_IMAGE:-liftoff-frontend}:${APP_VERSION:-latest}
+    image: ${FRONTEND_IMAGE:-my-cabinet-frontend}:${APP_VERSION:-latest}
     build: ./frontend
     environment:
       # The public URL: SvelteKit checks it on form posts and uses it for absolute URLs.
       ORIGIN: https://${APP_DOMAIN}
       # Server-side rendering calls the API directly on the internal network.
-      API_INTERNAL_URL: http://liftoff-backend:8080
+      API_INTERNAL_URL: http://my-cabinet-backend:8080
     depends_on:
       backend:
         condition: service_healthy
     networks:
       default:
-        aliases: [liftoff-frontend]
+        aliases: [my-cabinet-frontend]
       edge:
-        aliases: [liftoff-frontend]
+        aliases: [my-cabinet-frontend]
     deploy:
       resources:
         limits:

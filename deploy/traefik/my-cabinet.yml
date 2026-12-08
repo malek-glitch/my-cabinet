@@ -1,0 +1,55 @@
+# Traefik routing for the production stack (compose.prod.yaml).
+#
+# Copy this file into your Traefik "dynamic" directory (the one its file provider watches,
+# e.g. /srv/traefik/dynamic/) and change app.example.com to your domain: the file provider
+# can't read environment variables. Traefik picks it up without a restart.
+#
+# It assumes Traefik has:
+#   - entry points `web` (:80, redirecting to `websecure`) and `websecure` (:443)
+#   - a certificate resolver called `letsencrypt`
+#   - a Docker network called `edge` shared with the app's containers
+# deploy/traefik/standalone/ is a ready-made Traefik that has all three.
+#
+# Service names (my-cabinet-backend, my-cabinet-frontend) are network aliases set in compose.prod.yaml:
+# unique on purpose, because every app on the shared `edge` network would otherwise answer
+# to "backend" and "frontend".
+
+http:
+  routers:
+    my-cabinet-api:
+      rule: Host(`app.example.com`) && PathPrefix(`/api`)
+      entryPoints: [websecure]
+      service: my-cabinet-backend
+      middlewares: [my-cabinet-headers, my-cabinet-compress]
+      tls:
+        certResolver: letsencrypt
+      priority: 20
+
+    my-cabinet-web:
+      rule: Host(`app.example.com`)
+      entryPoints: [websecure]
+      service: my-cabinet-frontend
+      middlewares: [my-cabinet-headers, my-cabinet-compress]
+      tls:
+        certResolver: letsencrypt
+      priority: 10
+
+  services:
+    my-cabinet-backend:
+      loadBalancer:
+        servers:
+          - url: http://my-cabinet-backend:8080
+    my-cabinet-frontend:
+      loadBalancer:
+        servers:
+          - url: http://my-cabinet-frontend:3000
+
+  middlewares:
+    my-cabinet-compress:
+      compress: {}
+    my-cabinet-headers:
+      headers:
+        # Browsers ignore HSTS on plain HTTP, so this only takes effect on the HTTPS site.
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        # The app sets the other security headers (CSP, nosniff, frame denial) itself.

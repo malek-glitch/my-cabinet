@@ -6,7 +6,7 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 }
 
-group = "tech.astro"
+group = "tn.cabinet"
 version = "0.1.0"
 
 java {
@@ -93,6 +93,6 @@ tasks.bootJar {
 
 tasks.test {
     // Never let a developer's .env leak into tests.
-    systemProperty("LIFTOFF_DOTENV", layout.buildDirectory.file("no-dotenv-in-tests").get().asFile.path)
+    systemProperty("MY_CABINET_DOTENV", layout.buildDirectory.file("no-dotenv-in-tests").get().asFile.path)
     jvmArgs("-XX:+EnableDynamicAgentLoading")
 }
