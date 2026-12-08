@@ -54,9 +54,12 @@
 	const DURATIONS = [15, 30, 45, 60, 90];
 
 	// --- Rows: Enter moves on, and adds a row at the end of the list.
+	/** Focuses a row field with its text selected: Enter keeps a pre-filled value, typing replaces it. */
 	async function focusField(name: string) {
 		await tick();
-		document.querySelector<HTMLElement>(`[data-field="${name}"]`)?.focus();
+		const field = document.querySelector<HTMLInputElement>(`[data-field="${name}"]`);
+		field?.focus();
+		field?.select();
 	}
 
 	function addAct() {
@@ -145,7 +148,6 @@
 		if (medicine && !row.duration) row.duration = medicine.defaultDuration;
 		// The usual dosage is pre-filled and selected: Enter keeps it, typing replaces it.
 		await focusField(`items.${index}.dosage`);
-		document.querySelector<HTMLInputElement>(`[data-field="items.${index}.dosage"]`)?.select();
 	}
 
 	async function togglePrescription(on: boolean) {

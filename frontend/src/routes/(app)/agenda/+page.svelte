@@ -290,7 +290,10 @@
 				>
 					<span class="text-sm font-medium first-letter:uppercase">{formatLocalDate(day, { weekday: 'short' })}</span>
 					<span
-						class={cn('text-sm tabular-nums', day === today ? 'font-semibold text-primary' : 'text-muted-foreground')}
+						class={cn(
+							'text-sm tabular-nums',
+							day === today ? 'font-semibold text-primary-strong' : 'text-muted-foreground',
+						)}
 					>
 						{formatLocalDate(day, { day: 'numeric', month: 'short' })}
 					</span>

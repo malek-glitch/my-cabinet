@@ -131,7 +131,8 @@
 						<p class="truncate">
 							{suggestion.label}
 							{#if suggestion.tag}
-								<span class="ms-1 rounded bg-primary/10 px-1 py-0.5 text-[10px] font-medium text-primary uppercase"
+								<span
+									class="ms-1 rounded bg-primary/15 px-1 py-0.5 text-[10px] font-medium text-primary-strong uppercase"
 									>{suggestion.tag}</span
 								>
 							{/if}
