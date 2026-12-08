@@ -70,6 +70,9 @@ test('record a session with a prescription and the next appointment, then print'
 	await expect(page.getByText('2 médicaments')).toBeVisible();
 	await expect(page.getByText(/Prochain RDV/)).toBeVisible();
 	await expect(page.getByText(/Imprimée le/)).toBeVisible();
+	// The teeth chart filters the history by tooth.
+	await page.getByRole('button', { name: '36', exact: true }).click();
+	await expect(page.getByRole('button', { name: 'Dent 36' })).toBeVisible();
 	await shot(page, 'patient-file');
 });
 

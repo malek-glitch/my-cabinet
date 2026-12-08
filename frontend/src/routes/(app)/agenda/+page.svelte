@@ -33,7 +33,7 @@
 	import { withQuery } from '$lib/navigation';
 	import { m } from '$lib/paraglide/messages';
 	import { isTypingTarget } from '$lib/shortcuts';
-	import { cn } from '$lib/utils';
+	import { afterMenuClose, cn } from '$lib/utils';
 
 	let { data } = $props();
 
@@ -135,12 +135,15 @@
 				<Button variant="ghost" size="icon" aria-label={m.common_actions()} {...props}><Ellipsis /></Button>
 			{/snippet}
 		</DropdownMenu.Trigger>
-		<DropdownMenu.Content align="end">
+		<!-- No focus return on close: it would dismiss a dialog opened from an item. -->
+		<DropdownMenu.Content align="end" onCloseAutoFocus={(event) => event.preventDefault()}>
 			<DropdownMenu.Item onSelect={() => goto(`/patients/${entry.patient.id}`)}
 				>{m.agenda_open_file()}</DropdownMenu.Item
 			>
 			{#if entry.appointment.status !== 'DONE'}
-				<DropdownMenu.Item onSelect={() => openDialog(entry)}>{m.agenda_reschedule()}</DropdownMenu.Item>
+				<DropdownMenu.Item onSelect={() => afterMenuClose(() => openDialog(entry))}
+					>{m.agenda_reschedule()}</DropdownMenu.Item
+				>
 				{#if entry.appointment.status === 'PLANNED'}
 					<DropdownMenu.Item onSelect={() => setStatus(entry, 'MISSED')}>{m.agenda_mark_missed()}</DropdownMenu.Item>
 					<DropdownMenu.Item onSelect={() => setStatus(entry, 'CANCELLED')}
@@ -152,10 +155,11 @@
 				<DropdownMenu.Separator />
 				<DropdownMenu.Item
 					variant="destructive"
-					onSelect={() => {
-						deleting = entry;
-						confirmingDelete = true;
-					}}>{m.common_delete()}</DropdownMenu.Item
+					onSelect={() =>
+						afterMenuClose(() => {
+							deleting = entry;
+							confirmingDelete = true;
+						})}>{m.common_delete()}</DropdownMenu.Item
 				>
 			{/if}
 		</DropdownMenu.Content>

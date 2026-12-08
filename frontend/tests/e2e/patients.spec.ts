@@ -26,7 +26,11 @@ test('create, find, edit and archive a patient from the keyboard', async ({ page
 	await page.locator('#patient-search').press('Enter');
 	await expect(page.getByRole('heading', { name: `${family.toUpperCase()} Hélène` })).toBeVisible();
 
-	await page.getByRole('button', { name: 'Modifier' }).click();
+	// Observations sit right under the name.
+	await expect(page.getByRole('note', { name: 'À savoir avant de soigner' })).toContainText('pénicilline');
+
+	// "e" edits the file.
+	await page.keyboard.press('e');
 	await page
 		.getByRole('dialog')
 		.getByLabel(/Téléphone/)
@@ -34,9 +38,22 @@ test('create, find, edit and archive a patient from the keyboard', async ({ page
 	await page.getByRole('dialog').getByRole('button', { name: 'Enregistrer' }).click();
 	await expect(page.getByText('98 000 111')).toBeVisible();
 
-	await page.getByRole('button', { name: 'Archiver' }).click();
+	// Search by birth date: typed in the search box, or with the date filter.
+	await page.goto('/patients');
+	await page.locator('#patient-search').fill(`12/04/1990 ${family}`);
+	await expect(page.locator('#patient-results li')).toHaveCount(1);
+	await page.locator('#patient-search').fill(family);
+	await page.getByLabel('Né(e) le').fill('1990-04-13');
+	await expect(page.getByText('Aucun patient ne correspond')).toBeVisible();
+	await page.getByLabel('Né(e) le').fill('1990-04-12');
+	await expect(page.locator('#patient-results li')).toHaveCount(1);
+	await page.locator('#patient-results a').first().click();
+
+	// Archive from the actions menu.
+	await page.getByRole('button', { name: 'Actions' }).click();
+	await page.getByRole('menuitem', { name: 'Archiver' }).click();
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Archiver' }).click();
-	await expect(page.getByText('Archivé', { exact: true })).toBeVisible();
+	await expect(page.getByText('Ce patient est archivé')).toBeVisible();
 
 	await page.goto(`/patients?q=${family}`);
 	await expect(page.getByText(`Aucun patient ne correspond`)).toBeVisible();

@@ -1264,6 +1264,7 @@ export interface operations {
         parameters: {
             query?: {
                 q?: string;
+                birthDate?: string;
                 archived?: boolean;
                 page?: number;
                 size?: number;

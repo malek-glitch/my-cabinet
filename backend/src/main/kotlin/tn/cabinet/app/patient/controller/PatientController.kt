@@ -2,6 +2,7 @@ package tn.cabinet.app.patient.controller
 
 import io.swagger.v3.oas.annotations.tags.Tag
 import jakarta.validation.Valid
+import org.springframework.format.annotation.DateTimeFormat
 import org.springframework.http.HttpStatus
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -21,6 +22,7 @@ import tn.cabinet.app.shared.security.CurrentUser
 import tn.cabinet.app.shared.web.ClientContext
 import tn.cabinet.app.shared.web.PageResponse
 import tn.cabinet.app.shared.web.Paging
+import java.time.LocalDate
 import java.util.UUID
 
 @RestController
@@ -28,14 +30,18 @@ import java.util.UUID
 @Tag(name = "Patients")
 class PatientController(private val patients: PatientService) {
 
-    /** `q` matches every word against the name (accents ignored) and digits against the phone. */
+    /**
+     * `q`: every word must match the name (accents ignored), a phone number (digits) or a birth
+     * date ("12/04/1990", "04/1990", "1990"). `birthDate`: an exact birth date (ISO).
+     */
     @GetMapping
     fun search(
         @RequestParam(required = false) q: String?,
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) birthDate: LocalDate?,
         @RequestParam(defaultValue = "false") archived: Boolean,
         @RequestParam(defaultValue = "0") page: Int,
         @RequestParam(defaultValue = "20") size: Int,
-    ): PageResponse<PatientSummary> = PageResponse.of(patients.search(q, archived, Paging.of(page, size))) { it }
+    ): PageResponse<PatientSummary> = PageResponse.of(patients.search(q, birthDate, archived, Paging.of(page, size))) { it }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)

@@ -83,3 +83,15 @@ export function isFutureLocal(date: string, time: string, now = new Date()): boo
 	at.setHours(hours, minutes, 0, 0);
 	return at.getTime() > now.getTime();
 }
+
+/** A calendar day relative to today: "aujourd'hui", "hier", "il y a 3 semaines", "dans 2 mois". */
+export function formatRelativeDay(iso: string, today = new Date()): string {
+	const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+	const days = Math.round((parseLocalDate(iso).getTime() - start.getTime()) / 86_400_000);
+	const formatter = new Intl.RelativeTimeFormat(intlLocale(), { numeric: 'auto' });
+	const abs = Math.abs(days);
+	if (abs < 7) return formatter.format(days, 'day');
+	if (abs < 30) return formatter.format(Math.round(days / 7), 'week');
+	if (abs < 365) return formatter.format(Math.round(days / 30), 'month');
+	return formatter.format(Math.round(days / 365), 'year');
+}

@@ -18,6 +18,12 @@ function futureDay(offset: number) {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
+function nextDay(iso: string) {
+	const [y, m, d] = iso.split('-').map(Number);
+	const date = new Date(y, m - 1, d + 1);
+	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
 test('book from the agenda, start the session from the appointment, see it done', async ({ page }) => {
 	const name = `Agenda${Date.now().toString(36)}`;
 	const day = futureDay(Math.floor(Math.random() * 300));
@@ -38,6 +44,10 @@ test('book from the agenda, start the session from the appointment, see it done'
 	await expect(page.getByText('10:30')).toBeVisible();
 	await expect(page.getByText('11:15')).toBeVisible();
 	await expect(page.getByText('1 rendez-vous à venir')).toBeVisible();
+	await page.getByRole('button', { name: 'Actions' }).click();
+	await page.getByRole('menuitem', { name: 'Déplacer ou modifier' }).click();
+	await expect(page.getByRole('dialog').getByText('Modifier le rendez-vous')).toBeVisible();
+	await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click();
 	if (SHOTS) await page.screenshot({ path: `${SHOTS}/agenda-day.png` });
 
 	await page.getByRole('link', { name: 'Commencer la séance' }).click();
@@ -50,9 +60,17 @@ test('book from the agenda, start the session from the appointment, see it done'
 	await expect(page.getByText('Séance faite')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Voir la séance' })).toBeVisible();
 
+	// Menu actions open their dialogs.
+	await page.getByRole('button', { name: 'Actions' }).click();
+	await page.getByRole('menuitem', { name: 'Ouvrir le dossier' }).click();
+	await expect(page).toHaveURL(/\/patients\//);
+	await page.goBack();
+	await expect(page.getByText('Séance faite')).toBeVisible();
+	await page.getByRole('heading', { level: 1 }).click();
+
 	// Keyboard: → goes to the next day.
 	await page.keyboard.press('ArrowRight');
-	await expect(page.getByText('Aucun rendez-vous ce jour-là.')).toBeVisible();
+	await expect(page).toHaveURL(new RegExp(`date=${nextDay(day)}`));
 });
 
 test('book from the patient file and find it in the week view', async ({ page }) => {
@@ -61,7 +79,7 @@ test('book from the patient file and find it in the week view', async ({ page })
 	await signIn(page);
 	await createPatient(page, name);
 
-	await page.getByRole('button', { name: 'Prendre RDV' }).click();
+	await page.getByRole('button', { name: 'Prendre RDV' }).first().click();
 	const dialog = page.getByRole('dialog');
 	await expect(dialog.getByText(new RegExp(name, 'i'))).toBeVisible();
 	await dialog.getByLabel('Date').fill(day);

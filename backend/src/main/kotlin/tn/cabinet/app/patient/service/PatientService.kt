@@ -1,5 +1,6 @@
 package tn.cabinet.app.patient.service
 
+import jakarta.persistence.criteria.Predicate
 import org.springframework.data.domain.Page
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
@@ -23,6 +24,7 @@ import tn.cabinet.app.shared.persistence.containsPattern
 import tn.cabinet.app.shared.security.CurrentUser
 import tn.cabinet.app.shared.text.SearchText
 import tn.cabinet.app.shared.web.ClientContext
+import java.time.LocalDate
 import java.util.UUID
 
 @Service
@@ -31,26 +33,33 @@ class PatientService(
     private val audit: AuditService,
 ) {
     /**
-     * Every word of [query] must match the name (accents and case ignored); a word of digits
-     * also matches the phone number. Without a query, the most recently updated come first.
+     * Every word of [query] must match (accents and case ignored): the name, or, for a word of
+     * digits, the phone number, or, for a date-like word ("12/04/1990", "04/1990", "1990"), the
+     * birth date. [birthDate] filters on an exact birth date. Without a query, the most recently
+     * updated come first.
      */
     @Transactional(readOnly = true)
-    fun search(query: String?, archived: Boolean, pageable: Pageable): Page<PatientSummary> {
+    fun search(query: String?, birthDate: LocalDate?, archived: Boolean, pageable: Pageable): Page<PatientSummary> {
         val terms = SearchText.terms(query)
         var spec = Specification.where<Patient> { root, _, cb -> cb.equal(root.get<Boolean>("archived"), archived) }
+        if (birthDate != null) {
+            spec = spec.and { root, _, cb -> cb.equal(root.get<LocalDate>("birthDate"), birthDate) }
+        }
         for (term in terms) {
             val pattern = containsPattern(term)
             val digits = SearchText.digits(term)
+            val dates = BirthDateQuery.parse(term)
             spec = spec.and { root, _, cb ->
-                val byName = cb.like(root.get("searchKey"), pattern, LIKE_ESCAPE)
+                val options = mutableListOf<Predicate>()
+                if (dates == null || digits == term) options += cb.like(root.get("searchKey"), pattern, LIKE_ESCAPE)
                 if (digits.length >= 2 && digits == term) {
-                    cb.or(byName, cb.like(root.get("phoneDigits"), containsPattern(digits), LIKE_ESCAPE))
-                } else {
-                    byName
+                    options += cb.like(root.get("phoneDigits"), containsPattern(digits), LIKE_ESCAPE)
                 }
+                if (dates != null) options += cb.between(root.get("birthDate"), dates.start, dates.endInclusive)
+                cb.or(*options.toTypedArray())
             }
         }
-        val sort = if (terms.isEmpty()) {
+        val sort = if (terms.isEmpty() && birthDate == null) {
             Sort.by(Sort.Order.desc("updatedAt"))
         } else {
             Sort.by(Sort.Order.asc("searchKey"))

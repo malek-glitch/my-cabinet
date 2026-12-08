@@ -181,7 +181,7 @@
 	"patients_archived_title": "Patients archivés",
 	"patients_archived_subtitle": "Retirés de la recherche, dossiers conservés.",
 	"patients_new": "Nouveau patient",
-	"patients_search": "Rechercher par nom ou téléphone…",
+	"patients_search": "Nom, téléphone ou date de naissance…",
 	"patients_search_shortcut": "Raccourci : / pour rechercher, N pour un nouveau patient.",
 	"patients_count": [
 		{
@@ -540,5 +540,61 @@
 	"lock_unlock": "Déverrouiller",
 	"lock_now": "Verrouiller l'écran",
 	"error_totp_invalid": "Ce code est incorrect ou a déjà été utilisé.",
-	"error_totp_required": "Saisissez le code de vérification."
+	"error_totp_required": "Saisissez le code de vérification.",
+	"patients_search_examples": "Exemples : ben salah · 98 123 456 · 12/04/1990 · 04/1990 · 1990. Raccourcis : / pour chercher, N pour un nouveau patient.",
+	"patients_born_on": "Né(e) le",
+	"patients_clear_birth_date": "Effacer la date de naissance",
+	"patients_no_results_born": "Aucun patient né le {date}.",
+	"patients_col_patient": "Patient",
+	"patients_col_birth": "Naissance",
+	"patients_archived_banner": "Ce patient est archivé : il n'apparaît plus dans la recherche.",
+	"patients_add_phone": "Ajouter un téléphone",
+	"patients_shortcut": "Raccourci : {key}",
+	"patients_obs_title": "À savoir avant de soigner",
+	"patients_obs_none": "Aucune allergie ni antécédent noté.",
+	"patients_obs_add": "Ajouter",
+	"patients_stat_visits": "Séances",
+	"patients_stat_last": "Dernière séance",
+	"patients_stat_next": "Prochain rendez-vous",
+	"patients_filter_tooth": "Dent {tooth}",
+	"patients_first_visit": "Commencer la première séance",
+	"patients_teeth_title": "Dents traitées",
+	"patients_teeth_hint": "Cliquez sur une dent pour ne voir que ses séances.",
+	"patients_teeth_none": "Aucune dent traitée pour l'instant.",
+	"patients_tooth_title": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Dent {tooth} : {count} acte",
+				"countPlural=many": "Dent {tooth} : {count} actes",
+				"countPlural=other": "Dent {tooth} : {count} actes"
+			}
+		}
+	],
+	"patients_primary_teeth": "Dents de lait :",
+	"patients_last_prescription": "Dernière ordonnance",
+	"patients_reprint": "Réimprimer",
+	"patients_keys_hint": "Raccourcis : S séance, R rendez-vous, E modifier.",
+	"visits_show_older": [
+		{
+			"declarations": [
+				"input count",
+				"local countPlural = count: plural"
+			],
+			"selectors": [
+				"countPlural"
+			],
+			"match": {
+				"countPlural=one": "Voir {count} séance plus ancienne",
+				"countPlural=many": "Voir les {count} séances plus anciennes",
+				"countPlural=other": "Voir les {count} séances plus anciennes"
+			}
+		}
+	]
 }

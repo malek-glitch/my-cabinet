@@ -71,6 +71,31 @@ class PatientIntegrationTest : IntegrationTest() {
     }
 
     @Test
+    fun `search by birth date, typed or as a filter`() {
+        val token = adminLogin().accessToken
+        val family = unique("Naissance")
+        // A year of its own so other tests' patients don't interfere.
+        val year = (1901..1950).random()
+        postJson("/api/v1/patients", patient(family, "Ali", birthDate = "$year-04-12"), token).andExpect { status { isCreated() } }
+        postJson("/api/v1/patients", patient(family, "Sana", birthDate = "$year-05-03"), token).andExpect { status { isCreated() } }
+
+        getAuthed("/api/v1/patients?q=12/04/$year", token).andExpect {
+            jsonPath("$.totalItems") { value(1) }
+            jsonPath("$.items[0].firstName") { value("Ali") }
+        }
+        getAuthed("/api/v1/patients?q=05/$year", token).andExpect {
+            jsonPath("$.items[?(@.firstName == 'Sana')]") { exists() }
+            jsonPath("$.items[?(@.firstName == 'Ali')]") { doesNotExist() }
+        }
+        getAuthed("/api/v1/patients?q=$family $year", token).andExpect { jsonPath("$.totalItems") { value(2) } }
+        getAuthed("/api/v1/patients?birthDate=$year-05-03", token).andExpect {
+            jsonPath("$.totalItems") { value(1) }
+            jsonPath("$.items[0].firstName") { value("Sana") }
+        }
+        getAuthed("/api/v1/patients?q=ali&birthDate=$year-05-03", token).andExpect { jsonPath("$.totalItems") { value(0) } }
+    }
+
+    @Test
     fun `archived patients leave the search but keep their file`() {
         val token = adminLogin().accessToken
         val name = unique("Archive")
