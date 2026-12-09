@@ -47,66 +47,65 @@ age-keygen -o cabinet-backup-key.txt     # prints "Public key: age1..."
 Keep `cabinet-backup-key.txt` somewhere safe, off the server: a password manager, plus a USB
 key in a drawer. **Without it, the backups can't be restored.**
 
-## 4. Code and configuration
+## 4. Ship the app (from your computer)
+
+The images are built on your computer and uploaded: the server never compiles anything (a
+1 GB VPS can't fit a Gradle build). You need Docker Desktop, `ssh` and `rsync`:
 
 ```bash
-git clone <your repository> my-cabinet && cd my-cabinet
-cp .env.example .env
-chmod 600 .env
+deploy/ship.sh deploy@cabinet.example.com
 ```
 
-Edit `.env`:
+It detects the server's CPU (amd64 or ARM) and builds for it, which takes about 2 minutes. It
+uploads about 220 MB of images the first time, then copies the deployment files to
+`~/my-cabinet` on the server. No git checkout is needed there.
 
-| Variable | Value |
-|---|---|
-| `COMPOSE_FILE` | `compose.prod.yaml` (uncomment it) |
-| `APP_DOMAIN` | your domain, e.g. `cabinet.example.com` |
-| `JWT_SECRET` | `openssl rand -base64 48` |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FULL_NAME` | the dentist's account, created at first start |
-| `BACKUP_AGE_RECIPIENT` | the `age1...` public key from step 3 |
-| `TZ` | the cabinet's time zone (default `Africa/Tunis`) |
-
-Every variable is described in [CONFIGURATION.md](CONFIGURATION.md).
-
-## 5. Traefik
-
-Already running Traefik on this server (for other apps)? Copy the routing file into its dynamic
-directory and change the domain in it:
+## 5. Set up (on the server, once)
 
 ```bash
-docker network create edge 2>/dev/null || true
-cp deploy/traefik/my-cabinet.yml /path/to/traefik/dynamic/    # edit app.example.com
+ssh deploy@cabinet.example.com
+cd my-cabinet && deploy/setup.sh
 ```
 
-No Traefik yet? Start the ready-made one:
+It asks for:
 
-```bash
-docker network create edge
-cd deploy/traefik/standalone
-mkdir -p dynamic letsencrypt
-cp ../my-cabinet.yml dynamic/          # edit app.example.com inside
-# set your email for Let's Encrypt in traefik.yml
-docker compose up -d
-cd ../../..
-```
+- the domain;
+- the dentist's sign-in email;
+- the backup public key from step 3;
+- whether a Traefik already runs on the server.
 
-## 6. Start
+Then it:
 
-```bash
-docker compose up -d --build
-docker compose ps                      # backend and frontend become "healthy"
-docker compose logs backup             # "backup: wrote /backups/cabinet-....db.gz.age"
-```
+1. writes `.env` (mode 600) with a random `JWT_SECRET` and a generated password for the account;
+2. sets up HTTPS. With no Traefik, it starts one from `~/traefik` that gets Let's Encrypt
+   certificates. With a Traefik, it writes `my-cabinet.traefik.yml` for you to copy into its
+   dynamic directory;
+3. starts the app and prints the address, the email and the password.
 
-Open `https://<your domain>`, sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`, then right away:
+To change something later, edit `.env` and run `docker compose up -d`. Every variable is
+described in [CONFIGURATION.md](CONFIGURATION.md).
 
-1. **Settings → Security → Two-step verification → Enable.** Scan the QR code with an
-   authenticator app on your phone. Medical files are reachable from the internet: a password
+## 6. First sign-in
+
+Open `https://<your domain>` and sign in with the email and password that `setup.sh` printed. Then, right away:
+
+1. **Paramètres → Sécurité:** change the password, then turn on two-step verification
+   (authenticator app on the phone). Medical files are reachable from the internet: a password
    alone is not enough.
-2. **Settings → Security**: change the password (the one in `.env` is now only a fallback for
-   an empty database; it's never used again once the account exists).
-3. **Settings → Printing**: calibrate the prescription (see below).
-4. Remove `ADMIN_PASSWORD` from `.env` if you like: it only matters on an empty database.
+2. **Paramètres → Impression**: calibrate the prescription (see below).
+3. Delete the `ADMIN_PASSWORD` line from `.env`: it only matters on an empty database.
+4. `docker compose logs backup` should show "backup: wrote /backups/cabinet-….db.gz.age".
+
+**Demo data, for a presentation, before real patients:** from your computer, fill the empty
+cabinet with 12 realistic patients and an agenda around today:
+
+```bash
+DEMO_EMAIL=<the account email> DEMO_PASSWORD=<its password> node scripts/demo-seed.mjs https://cabinet.example.com
+```
+
+It refuses to run once there are patients. To go from demo to real use, empty the database
+(on the server: `docker compose down && docker volume rm my-cabinet_cabinet-data && docker compose up -d`).
+The account is then created again from `ADMIN_EMAIL`/`ADMIN_PASSWORD`, so put them back in `.env` first.
 
 ### Calibrating the prescription
 
@@ -170,22 +169,18 @@ verification again.
 
 ## 9. Updates
 
+From your computer, after committing the changes:
+
 ```bash
-git pull
-docker compose up -d --build
-docker image prune -f
+deploy/ship.sh deploy@cabinet.example.com
 ```
 
-Database migrations run by themselves when the backend starts. A backup is taken when the
-backup container restarts; for a big update, run `docker compose restart backup` first and wait
-for "wrote" in its logs.
+It builds, uploads and restarts. Database migrations run by themselves when the backend starts.
+For a big update, take a backup first: on the server, `docker compose restart backup` and wait
+for "wrote" in `docker compose logs backup`.
 
-### Images built by CI (optional)
-
-`.github/workflows/ci.yml` pushes images to GitHub Container Registry on tags `v*`. On the server,
-set `BACKEND_IMAGE=ghcr.io/<owner>/<repo>-backend`, `FRONTEND_IMAGE=...-frontend` and
-`APP_VERSION=<tag>` in `.env`, log in once with
-`docker login ghcr.io`, then `docker compose pull && docker compose up -d`.
+Each image is also tagged with its commit, so you can roll back: on the server, set
+`APP_VERSION=<commit>` in `.env`, then run `docker compose up -d --no-build`.
 
 ## 10. Security checklist
 

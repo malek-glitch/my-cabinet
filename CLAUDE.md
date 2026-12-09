@@ -21,6 +21,8 @@ cd frontend && npm run dev                              # :5173, proxies /api to
 cd frontend && npm run lint && npm run check && npm run test:unit -- --run && npm run build
 cd frontend && npm run gen:api                          # after any API change, backend running
 docker compose up -d --build                            # whole stack behind Traefik on :8000
+deploy/ship.sh user@host                                # production: build images here (server's CPU), upload, restart
+deploy/setup.sh                                         # on the server, once: writes .env, HTTPS, first start
 cd frontend && E2E_BASE_URL=http://localhost:5173 npm run test:e2e   # or against :8000 (RATE_LIMIT_ENABLED=false)
 java -jar backend/build/libs/app.jar --reset-password   # new random password for the account (no email)
 node scripts/demo-seed.mjs                              # demo patients/agenda into an EMPTY database (see README)

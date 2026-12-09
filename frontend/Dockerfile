@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build -------------------------------------------------------------------
-FROM node:24-alpine AS build
+# Built on this machine's own CPU: the output is plain JavaScript, the same on every server.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json .npmrc ./

@@ -1,7 +1,9 @@
 # syntax=docker/dockerfile:1
 
 # ---- Build: compile and package the Spring Boot jar ---------------------------
-FROM eclipse-temurin:25-jdk-alpine AS build
+# Built on this machine's own CPU: the jar is the same everywhere (the SQLite driver ships
+# every native library), so building an amd64 image on an ARM Mac needs no emulation.
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk-alpine AS build
 WORKDIR /workspace
 
 # Wrapper and build scripts first: dependencies are downloaded once and cached between builds.
