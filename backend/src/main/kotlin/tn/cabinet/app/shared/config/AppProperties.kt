@@ -15,7 +15,7 @@ import java.time.Duration
 @Validated
 @ConfigurationProperties(prefix = "app")
 data class AppProperties(
-    @field:NotBlank val name: String = "My Cabinet",
+    @field:NotBlank val name: String = "Cabinet Dr Larbi",
     /** The cabinet's time zone: appointment times are wall-clock times there. */
     @field:NotBlank val timeZone: String = "Africa/Tunis",
     @field:Valid val auth: Auth = Auth(),

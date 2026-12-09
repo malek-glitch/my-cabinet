@@ -11,7 +11,7 @@ Everything is configured with environment variables, read from `.env` at the rep
 
 | Variable | Default | Description |
 |---|---|---|
-| `APP_NAME` | `My Cabinet` | Shown in the app and in the authenticator app's account name. |
+| `APP_NAME` | `Cabinet Dr Larbi` | Shown in the app and in the authenticator app's account name. |
 | `APP_TIME_ZONE` | `Africa/Tunis` | The cabinet's time zone: appointment times are wall-clock times there. Compose sets it from `TZ`. |
 | `DATA_DIR` | `./data` | Folder holding `cabinet.db`. Docker uses `/data` (a volume). |
 | `DATABASE_POOL_SIZE` | `4` | Connections to SQLite. One writer at a time anyway. |

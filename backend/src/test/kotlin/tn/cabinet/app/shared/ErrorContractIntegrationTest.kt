@@ -34,7 +34,7 @@ class ErrorContractIntegrationTest : IntegrationTest() {
     fun `public endpoints ignore a stale token`() {
         getAuthed("/api/v1/public/config", "stale-token").andExpect {
             status { isOk() }
-            jsonPath("$.appName") { value("My Cabinet") }
+            jsonPath("$.appName") { value("Cabinet Dr Larbi") }
             jsonPath("$.settings['security.idleLockMinutes']") { value(15) }
         }
     }

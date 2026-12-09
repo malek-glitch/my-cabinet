@@ -1,4 +1,4 @@
-# My Cabinet
+# Cabinet Dr Larbi
 
 A web app for a dentist's practice: patient files, sessions, prescriptions printed on the
 cabinet's pre-printed A5 paper, and the agenda. Built for one dentist, fast at the keyboard,

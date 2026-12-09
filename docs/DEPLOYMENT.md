@@ -1,6 +1,6 @@
 # Deployment
 
-My Cabinet runs on one small VPS with Docker: a backend container (Spring Boot + the SQLite
+Cabinet Dr Larbi runs on one small VPS with Docker: a backend container (Spring Boot + the SQLite
 file on a volume), a frontend container (SvelteKit), a backup container, and Traefik in front
 for HTTPS. 1 vCPU and 1 GB of RAM are enough for one cabinet.
 

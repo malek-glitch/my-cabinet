@@ -1,5 +1,5 @@
-/** Renamed by `node scripts/init.mjs`. The display name normally comes from the API (APP_NAME). */
-export const APP_NAME = 'My Cabinet';
+/** Fallback only: the display name comes from the API (APP_NAME). */
+export const APP_NAME = 'Cabinet Dr Larbi';
 
 /** Namespaces browser storage so two apps on one domain don't collide. */
 export const APP_SLUG = 'my-cabinet';
