@@ -61,6 +61,8 @@ test('record a session with a prescription and the next appointment, then print'
 
 	await page.keyboard.press('ControlOrMeta+p');
 	await expect(page).toHaveURL(/\/print\/prescription\//);
+	// Nothing but the prescription on the print page: no "saved" toast.
+	await expect(page.getByText('Séance enregistrée.')).toHaveCount(0);
 	await expect(page.getByText('Amoxicilline 1 g')).toBeVisible();
 	await expect(page.getByText('1 cp × 2/j — 6 jours')).toBeVisible();
 	await expect(page.getByText(`${family.toUpperCase()} Amel`)).toBeVisible();

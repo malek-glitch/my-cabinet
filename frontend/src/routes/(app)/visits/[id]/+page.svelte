@@ -43,7 +43,8 @@
 					body: toRequest(values, { version: data.visit.version }),
 				}),
 			);
-			toast.success(m.visits_saved());
+			// Printing shows the saved prescription: no toast to follow onto the print page.
+			if (!print) toast.success(m.visits_saved());
 			await Promise.all([invalidate('app:patient'), invalidate('app:visit')]);
 			await goto(print ? `/print/prescription/${data.visit.id}` : patientHref, { replaceState: true });
 		}}
