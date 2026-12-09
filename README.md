@@ -70,6 +70,20 @@ cd frontend && npm run lint && npm run check && npm run test:unit -- --run && np
 cd frontend && E2E_BASE_URL=http://localhost:5173 npm run test:e2e   # backend with RATE_LIMIT_ENABLED=false
 ```
 
+### Demo data
+
+To present the app, start from an empty database and fill it with 12 realistic patients, their
+history and an agenda around today:
+
+```bash
+# backend stopped: move the database aside (or delete it), then start the backend again
+mv backend/data/cabinet.db backend/data/cabinet.db.bak
+node scripts/demo-seed.mjs                  # API on :8080, account from .env
+```
+
+The script refuses to run when the cabinet already has patients. The dates are relative to the
+day it runs, so seed it on the morning of the demo.
+
 After changing an endpoint, regenerate the API types with `cd frontend && npm run gen:api`
 (backend running).
 

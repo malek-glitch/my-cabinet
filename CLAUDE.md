@@ -23,6 +23,7 @@ cd frontend && npm run gen:api                          # after any API change, 
 docker compose up -d --build                            # whole stack behind Traefik on :8000
 cd frontend && E2E_BASE_URL=http://localhost:5173 npm run test:e2e   # or against :8000 (RATE_LIMIT_ENABLED=false)
 java -jar backend/build/libs/app.jar --reset-password   # new random password for the account (no email)
+node scripts/demo-seed.mjs                              # demo patients/agenda into an EMPTY database (see README)
 ```
 
 Before saying a change is done, run the checks for the side you touched: `./gradlew build`, or
