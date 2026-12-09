@@ -30,12 +30,6 @@
 
 <Seo title={m.visits_edit_title()} />
 
-<div class="mb-2 flex justify-end">
-	<Button variant="ghost" size="sm" onclick={() => (confirmingDelete = true)}>
-		<Trash2 />{m.visits_delete()}
-	</Button>
-</div>
-
 {#key data.visit.id}
 	<VisitEditor
 		patient={data.patient}
@@ -53,7 +47,19 @@
 			await Promise.all([invalidate('app:patient'), invalidate('app:visit')]);
 			await goto(print ? `/print/prescription/${data.visit.id}` : patientHref, { replaceState: true });
 		}}
-	/>
+	>
+		{#snippet actions()}
+			<Button
+				variant="ghost"
+				size="icon"
+				aria-label={m.visits_delete()}
+				title={m.visits_delete()}
+				onclick={() => (confirmingDelete = true)}
+			>
+				<Trash2 />
+			</Button>
+		{/snippet}
+	</VisitEditor>
 {/key}
 
 <ConfirmDialog

@@ -26,7 +26,7 @@ Browser ── /api/* ──┐                        ┌───────�
 SQLite, one file, migrated by Flyway (`backend/src/main/resources/db/migration`).
 
 ```
-patients ─┬─< visits ─┬─< visit_acts             (teeth 'FDI,FDI', act)
+patients ─┬─< visits ─┬─< visit_acts             (act; teeth 'FDI,FDI' only on older sessions)
           │           └─── prescriptions ─< prescription_items (medicine, dosage, duration)
           └─< appointments  (starts_at wall-clock; source_visit_id = booked from; visit_id = done in)
 
@@ -62,7 +62,7 @@ way. Every word of the query must match. A query of digits also matches the phon
 | Module | |
 |---|---|
 | `patient` | Files, search, archive. |
-| `visit` | Sessions: acts with FDI validation (`Teeth`), prescription, next appointment, all saved in one transaction. Print tracking. |
+| `visit` | Sessions: acts (optional FDI teeth, validated by `Teeth`; the editor no longer asks for them), prescription, next appointment, all saved in one transaction. Print tracking. |
 | `appointment` | Agenda: range queries, booking, reschedule, status. A session created from an appointment marks it done. |
 | `catalog` | Acts, medicines, kits and their shortcuts. `CatalogLearner` (a `VisitSavedListener`) adds what's new and counts uses, in the session's transaction. Seeded by the Kotlin migration `db/migration/V6__Seed_catalog.kt`. |
 | `auth`, `user` | Sign-in, rotating refresh tokens and sessions, TOTP (`Totp`, RFC 6238), password change, the `--reset-password` command. |
@@ -91,8 +91,14 @@ src/routes/
 ```
 
 - **Session editor** (`lib/components/visits/`): one form for acts, prescription and next
-  appointment. Rows are added with Enter. Blank rows are dropped before validation. API field
-  errors map back onto rows (`formPath`).
+  appointment.
+  - Acts are one field per line, with an empty line always at the end. Enter moves down,
+    Backspace on an empty line moves up, and the six most used acts are chips.
+  - The prescription and the next appointment open from "add" buttons. A prescription starts
+    from kit chips or the medicine field.
+  - Blank rows are dropped before validation. API field errors map back onto rows (`formPath`).
+  - Teeth from older sessions are kept as they were and shown as a badge. The patient file's
+    teeth chart only appears when there are some.
 - **Autocomplete** (`lib/catalog/`, `AutocompleteInput.svelte`):
   - the catalog is loaded once and ranked in the browser on every keystroke (`rank()`), so there's no request per key;
   - Enter only takes a suggestion that clearly matches (its shortcut, or the start of its label), so free text is never replaced by surprise.

@@ -14,12 +14,11 @@ test('shortcuts, suggestions and kits fill the session in a few keystrokes', asy
 	await newSession(page, `Raccourci${Date.now().toString(36)}`);
 
 	// Act shortcut + Tab expands, and moves on to the next row.
-	await page.getByLabel('Dents, ligne 1').fill('16');
 	await page.getByLabel('Acte, ligne 1').fill('det');
 	await expect(page.getByRole('option', { name: /Détartrage/ }).first()).toBeVisible();
 	await page.getByLabel('Acte, ligne 1').press('Tab');
 	await expect(page.getByLabel('Acte, ligne 1')).toHaveValue('Détartrage');
-	await expect(page.getByLabel('Dents, ligne 2')).toBeFocused();
+	await expect(page.getByLabel('Acte, ligne 2')).toBeFocused();
 
 	// Typing part of a label (accents ignored) + Enter picks the suggestion.
 	await page.getByLabel('Acte, ligne 2').fill('obturation comp');
@@ -32,7 +31,7 @@ test('shortcuts, suggestions and kits fill the session in a few keystrokes', asy
 	await expect(page.getByLabel('Acte, ligne 3')).toHaveValue('Conseils hygiène');
 
 	// A medicine brings its usual dosage and duration, selected for a quick change.
-	await page.getByLabel('Ordonnance').click();
+	await page.getByRole('button', { name: /Ajouter une ordonnance/ }).click();
 	await page.keyboard.type('amox');
 	await page.keyboard.press('Enter');
 	await expect(page.getByLabel('Médicament, ligne 1')).toHaveValue('Amoxicilline 1 g');

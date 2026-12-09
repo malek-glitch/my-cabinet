@@ -24,16 +24,25 @@ test('record a session with a prescription and the next appointment, then print'
 	await page.getByRole('button', { name: 'Créer' }).click();
 	await page.getByRole('link', { name: 'Nouvelle séance' }).click();
 
-	// Interventions: Enter walks teeth → act → next row.
-	await page.getByLabel('Dents, ligne 1').fill('19');
-	await page.keyboard.press('Enter');
+	// Interventions: one act per line; the cursor starts there, Enter goes to the next line.
+	await expect(page.getByLabel('Acte, ligne 1')).toBeFocused();
+	await expect(page.getByLabel(/^Dents/)).toHaveCount(0);
 	await page.keyboard.type('Traitement canalaire');
 	await page.keyboard.press('Enter');
-	await expect(page.getByLabel('Dents, ligne 2')).toBeFocused();
-	await page.keyboard.press('Enter');
-	await page.keyboard.type('Détartrage');
+	await expect(page.getByLabel('Acte, ligne 2')).toBeFocused();
+	await page.keyboard.type('Pansement');
+	// Backspace on an emptied line goes back up; a frequent act is one click.
+	await page.keyboard.press('ControlOrMeta+a');
+	await page.keyboard.press('Backspace');
+	await page.keyboard.press('Backspace');
+	await expect(page.getByLabel('Acte, ligne 1')).toBeFocused();
+	const frequent = page.getByRole('group', { name: 'Fréquents' }).getByRole('button').first();
+	const picked = await frequent.innerText();
+	await frequent.click();
+	await expect(page.getByLabel('Acte, ligne 2')).toHaveValue(picked);
+	await expect(page.getByLabel('Acte, ligne 3')).toBeFocused();
 
-	await page.getByLabel('Ordonnance').click();
+	await page.getByRole('button', { name: /Ajouter une ordonnance/ }).click();
 	await expect(page.getByLabel('Médicament, ligne 1')).toBeFocused();
 	await page.keyboard.type('Amoxicilline 1 g');
 	await page.keyboard.press('Enter');
@@ -43,18 +52,12 @@ test('record a session with a prescription and the next appointment, then print'
 	await page.keyboard.press('Enter');
 	await page.keyboard.type('Paracétamol 1 g');
 
-	await page.getByLabel('Prochain rendez-vous').click();
+	await page.getByRole('button', { name: /Prévoir le prochain rendez-vous/ }).click();
 	await page.getByRole('button', { name: 'Dans 2 semaines' }).click();
 	await expect(page.getByRole('button', { name: 'Dans 2 semaines' })).toHaveAttribute('aria-pressed', 'true');
 	await expect(page.getByRole('button', { name: 'Dans 1 semaine' })).toHaveAttribute('aria-pressed', 'false');
 	await page.getByLabel('Motif').fill('Obturation');
-	await page.getByLabel('Ordonnance').scrollIntoViewIfNeeded();
 	await shot(page, 'visit-editor');
-
-	// 19 isn't a tooth: the row shows the error and nothing is saved.
-	await page.keyboard.press('ControlOrMeta+s');
-	await expect(page.getByText('Numéros FDI')).toBeVisible();
-	await page.getByLabel('Dents, ligne 1').fill('36 37');
 
 	await page.keyboard.press('ControlOrMeta+p');
 	await expect(page).toHaveURL(/\/print\/prescription\//);
@@ -66,13 +69,10 @@ test('record a session with a prescription and the next appointment, then print'
 
 	await page.getByRole('link', { name: 'Retour' }).click();
 	await expect(page.getByText('Traitement canalaire')).toBeVisible();
-	await expect(page.getByText('36, 37')).toBeVisible();
+	await expect(page.getByText(picked).first()).toBeVisible();
 	await expect(page.getByText('2 médicaments')).toBeVisible();
 	await expect(page.getByText(/Prochain RDV/)).toBeVisible();
 	await expect(page.getByText(/Imprimée le/)).toBeVisible();
-	// The teeth chart filters the history by tooth.
-	await page.getByRole('button', { name: '36', exact: true }).click();
-	await expect(page.getByRole('button', { name: 'Dent 36' })).toBeVisible();
 	await shot(page, 'patient-file');
 });
 

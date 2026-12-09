@@ -1,15 +1,17 @@
 <script lang="ts">
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
 	import ClipboardList from '@lucide/svelte/icons/clipboard-list';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Pill from '@lucide/svelte/icons/pill';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Printer from '@lucide/svelte/icons/printer';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 	import X from '@lucide/svelte/icons/x';
-	import { onMount, tick } from 'svelte';
+	import { onMount, tick, type Snippet } from 'svelte';
 	import type { components } from '$lib/api/schema';
 	import { catalog } from '$lib/catalog/catalog.svelte';
-	import { rank } from '$lib/catalog/match';
+	import { fold, rank } from '$lib/catalog/match';
 	import FormAlert from '$lib/components/app/FormAlert.svelte';
 	import AutocompleteInput, { type Suggestion } from '$lib/components/catalog/AutocompleteInput.svelte';
 	import { fullName } from '$lib/components/patients/schema';
@@ -18,11 +20,11 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import { Spinner } from '$lib/components/ui/spinner';
-	import { Switch } from '$lib/components/ui/switch';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { ageInYears, formatDateTime, isoDateFromToday, toIsoDate } from '$lib/i18n/format';
 	import { m } from '$lib/paraglide/messages';
 	import { cn } from '$lib/utils';
+	import { formatTeeth } from './teeth';
 	import { createVisitForm, emptyAct, emptyItem, type VisitFormValues } from './visit-form.svelte';
 
 	type Patient = components['schemas']['PatientResponse'];
@@ -33,6 +35,7 @@
 		initial,
 		bookedAppointment = null,
 		cancelHref,
+		actions,
 		onSave,
 	}: {
 		patient: Patient;
@@ -40,6 +43,8 @@
 		/** Already booked by this visit (editing): shown instead of the booking form. */
 		bookedAppointment?: Appointment | null;
 		cancelHref: string;
+		/** Extra buttons in the header (e.g. delete). */
+		actions?: Snippet;
 		/** Saves and returns the visit id; `print` asks for the print view next. */
 		onSave: (values: VisitFormValues, print: boolean) => Promise<void>;
 	} = $props();
@@ -52,25 +57,80 @@
 
 	const today = toIsoDate(new Date());
 	const DURATIONS = [15, 30, 45, 60, 90];
+	let showNotes = $state(!!v.notes);
 
-	// --- Rows: Enter moves on, and adds a row at the end of the list.
-	/** Focuses a row field with its text selected: Enter keeps a pre-filled value, typing replaces it. */
-	async function focusField(name: string) {
+	// --- Fields are found by `data-field` so focus can move between rows.
+	/** Focuses a field with its text selected: Enter keeps a pre-filled value, typing replaces it. */
+	async function focusField(name: string, select = true) {
 		await tick();
 		const field = document.querySelector<HTMLInputElement>(`[data-field="${name}"]`);
 		field?.focus();
-		field?.select();
+		if (select) field?.select();
 	}
 
-	function addAct() {
-		v.acts.push(emptyAct());
-		void focusField(`acts.${v.acts.length - 1}.teeth`);
+	// --- Acts: one field per line, and always an empty line at the end to type the next one.
+	function ensureTrailingAct() {
+		const last = v.acts.at(-1);
+		if (!last || last.act.trim()) v.acts.push(emptyAct());
 	}
+	ensureTrailingAct();
+
+	const filledActs = $derived(v.acts.filter((row) => row.act.trim()).length);
 
 	function removeAct(index: number) {
 		v.acts.splice(index, 1);
-		if (v.acts.length === 0) v.acts.push(emptyAct());
+		ensureTrailingAct();
 	}
+
+	function onActKeydown(event: KeyboardEvent, index: number) {
+		if (event.isComposing || event.defaultPrevented) return;
+		const row = v.acts[index];
+		if (event.key === 'Enter') {
+			event.preventDefault();
+			if (row.act.trim()) void focusField(`acts.${index + 1}.act`);
+		} else if (event.key === 'Backspace' && !row.act && index > 0) {
+			// Backspace on an empty line goes back to the previous one.
+			event.preventDefault();
+			if (index < v.acts.length - 1) v.acts.splice(index, 1);
+			void focusField(`acts.${index - 1}.act`, false);
+		}
+	}
+
+	function pickAct(index: number, suggestion: Suggestion) {
+		v.acts[index].act = suggestion.label;
+		ensureTrailingAct();
+		void focusField(`acts.${index + 1}.act`);
+	}
+
+	/** The acts used most, one click away (a session usually has two or three). */
+	const frequentActs = $derived.by(() => {
+		const taken = new Set(v.acts.map((row) => fold(row.act.trim())));
+		return [...catalog.acts]
+			.sort((a, b) => (b.usageCount ?? 0) - (a.usageCount ?? 0))
+			.filter((act) => !taken.has(fold(act.label)))
+			.slice(0, 6);
+	});
+
+	function addFrequent(label: string) {
+		const blank = v.acts.findIndex((row) => !row.act.trim());
+		v.acts[blank].act = label;
+		ensureTrailingAct();
+		void focusField(`acts.${v.acts.length - 1}.act`);
+	}
+
+	// --- Autocomplete from the catalog (loaded once, searched locally).
+	onMount(() => {
+		void catalog.ensure().catch(() => undefined);
+		// A new session starts typing right away.
+		if (filledActs === 0) void focusField('acts.0.act');
+	});
+
+	function actSuggestions(query: string): Suggestion[] {
+		return rank(catalog.acts, query).map((act) => ({ id: act.id, label: act.label, shortcut: act.shortcut }));
+	}
+
+	// --- Prescription rows: Enter walks medicine → dosage → duration → next row.
+	const ITEM_FIELDS = ['medicine', 'dosage', 'duration'] as const;
 
 	function addItem() {
 		v.items.push(emptyItem());
@@ -82,31 +142,13 @@
 		if (v.items.length === 0) v.items.push(emptyItem());
 	}
 
-	/** Enter in a row field: next field of the row, else the next row (created at the end). */
-	function onRowEnter(event: KeyboardEvent, list: 'acts' | 'items', index: number, field: string) {
+	function onItemEnter(event: KeyboardEvent, index: number, field: (typeof ITEM_FIELDS)[number]) {
 		if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented) return;
 		event.preventDefault();
-		const order = list === 'acts' ? ['teeth', 'act'] : ['medicine', 'dosage', 'duration'];
-		const nextField = order[order.indexOf(field) + 1];
-		if (nextField) return void focusField(`${list}.${index}.${nextField}`);
-		const rows = list === 'acts' ? v.acts : v.items;
-		if (index < rows.length - 1) return void focusField(`${list}.${index + 1}.${order[0]}`);
-		if (list === 'acts') addAct();
-		else addItem();
-	}
-
-	// --- Autocomplete from the catalog (loaded once, searched locally).
-	onMount(() => void catalog.ensure().catch(() => undefined));
-
-	function actSuggestions(query: string): Suggestion[] {
-		return rank(catalog.acts, query).map((act) => ({ id: act.id, label: act.label, shortcut: act.shortcut }));
-	}
-
-	function pickAct(index: number, suggestion: Suggestion) {
-		v.acts[index].act = suggestion.label;
-		// Picking is like Enter: on to the next row.
-		if (index < v.acts.length - 1) void focusField(`acts.${index + 1}.teeth`);
-		else addAct();
+		const nextField = ITEM_FIELDS[ITEM_FIELDS.indexOf(field) + 1];
+		if (nextField) return void focusField(`items.${index}.${nextField}`);
+		if (index < v.items.length - 1) return void focusField(`items.${index + 1}.medicine`);
+		addItem();
 	}
 
 	/** Medicines and kits share the prescription field; a kit fills several rows at once. */
@@ -134,13 +176,16 @@
 		);
 	}
 
+	function applyKit(kitId: string, index = v.items.findIndex((row) => !row.medicine.trim())) {
+		const kit = catalog.kits.find((k) => k.id === kitId);
+		if (!kit) return;
+		const at = index < 0 ? v.items.length : index;
+		v.items.splice(at, index < 0 ? 0 : 1, ...kit.items.map((item) => ({ ...item })));
+		addItem();
+	}
+
 	async function pickMedicine(index: number, suggestion: Suggestion) {
-		const kit = catalog.kits.find((k) => `kit:${k.id}` === suggestion.id);
-		if (kit) {
-			v.items.splice(index, 1, ...kit.items.map((item) => ({ ...item })));
-			addItem();
-			return;
-		}
+		if (suggestion.id.startsWith('kit:')) return applyKit(suggestion.id.slice('kit:'.length), index);
 		const row = v.items[index];
 		const medicine = catalog.medicines.find((entry) => entry.id === suggestion.id);
 		row.medicine = suggestion.label;
@@ -150,7 +195,9 @@
 		await focusField(`items.${index}.dosage`);
 	}
 
-	async function togglePrescription(on: boolean) {
+	const prescriptionEmpty = $derived(v.items.every((row) => !row.medicine.trim()));
+
+	function setPrescription(on: boolean) {
 		v.hasPrescription = on;
 		if (on) void focusField('items.0.medicine');
 	}
@@ -164,7 +211,7 @@
 		{ label: () => m.visits_next_in_month({ count: 6 }), date: () => isoDateFromToday({ months: 6 }) },
 	];
 
-	function toggleNext(on: boolean) {
+	function setNext(on: boolean) {
 		v.hasNext = on;
 		if (on && !v.next.date) v.next.date = isoDateFromToday({ days: 7 });
 	}
@@ -173,12 +220,11 @@
 		printAfterSave = print;
 		const saved = await form.submit();
 		// The session may have taught the catalog new acts or medicines.
-		if (saved) catalog.refreshSoon();
-		if (!saved) {
-			// Show the first error.
-			await tick();
-			document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-		}
+		if (saved) return catalog.refreshSoon();
+		ensureTrailingAct();
+		// Show the first error.
+		await tick();
+		document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
 	}
 
 	function onKeydown(event: KeyboardEvent) {
@@ -195,25 +241,55 @@
 
 	const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 	const mod = isMac ? '⌘' : 'Ctrl+';
+
+	const addButton =
+		'group flex w-full items-center gap-3 rounded-xl border border-dashed bg-card/50 px-4 py-3 text-start transition-colors hover:border-primary hover:bg-primary/5 outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50';
 </script>
 
 <svelte:window onkeydown={onKeydown} />
 
 <form
 	novalidate
-	class="space-y-4"
+	class="mx-auto w-full max-w-3xl space-y-4"
 	onsubmit={(event) => {
 		event.preventDefault();
 		void save(false);
 	}}
 >
-	<!-- Who we're treating, and what to watch out for. -->
-	<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-		<h1 class="text-2xl font-semibold tracking-tight">{fullName(patient)}</h1>
-		{#if patient.birthDate}
-			<span class="text-muted-foreground">{m.patients_age({ count: ageInYears(patient.birthDate) })}</span>
-		{/if}
-	</div>
+	<!-- Who we're treating, when, and what to watch out for. -->
+	<header class="flex flex-wrap items-end justify-between gap-3">
+		<div class="min-w-0">
+			<a
+				href={cancelHref}
+				class="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+			>
+				<ArrowLeft class="size-4 rtl:rotate-180" />{m.visits_back()}
+			</a>
+			<h1 class="mt-1 text-2xl font-semibold tracking-tight">
+				{fullName(patient)}
+				{#if patient.birthDate}
+					<span class="text-base font-normal text-muted-foreground"
+						>· {m.patients_age({ count: ageInYears(patient.birthDate) })}</span
+					>
+				{/if}
+			</h1>
+		</div>
+		<div class="flex items-center gap-2">
+			{@render actions?.()}
+			<Label for="visit-date" class="text-sm font-normal whitespace-nowrap text-muted-foreground"
+				>{m.visits_date_label()}</Label
+			>
+			<Input
+				id="visit-date"
+				type="date"
+				max={today}
+				class="h-9 w-40"
+				bind:value={v.date}
+				aria-invalid={!!form.error('date')}
+			/>
+		</div>
+	</header>
+
 	{#if patient.observations}
 		<div
 			class="flex items-start gap-2 rounded-lg border border-amber-500/50 bg-amber-50 px-3 py-2 text-sm dark:border-amber-400/40 dark:bg-amber-950/30"
@@ -226,104 +302,141 @@
 
 	<FormAlert message={form.formError} />
 
-	<!-- 1. Interventions -->
-	<Card.Root>
+	<!-- 1. What was done -->
+	<Card.Root class="gap-4">
 		<Card.Header>
 			<Card.Title class="flex items-center gap-2"><ClipboardList class="size-5" />{m.visits_acts_title()}</Card.Title>
-			<Card.Action>
-				<div class="flex items-center gap-2">
-					<Label for="visit-date" class="text-sm font-normal text-muted-foreground">{m.visits_date()}</Label>
-					<Input
-						id="visit-date"
-						type="date"
-						max={today}
-						class="h-8 w-40"
-						bind:value={v.date}
-						aria-invalid={!!form.error('date')}
-					/>
-				</div>
-			</Card.Action>
+			<Card.Description>{m.visits_rows_hint()}</Card.Description>
 		</Card.Header>
-		<Card.Content class="space-y-2">
-			<div class="hidden grid-cols-[7rem_1fr_2.25rem] gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid">
-				<span>{m.visits_teeth()}</span>
-				<span>{m.visits_act()}</span>
-			</div>
-			{#each v.acts as row, index (row)}
-				<div class="grid grid-cols-[5.5rem_1fr_2.25rem] items-start gap-2 sm:grid-cols-[7rem_1fr_2.25rem]">
-					<div>
-						<Input
-							data-field="acts.{index}.teeth"
-							bind:value={row.teeth}
-							placeholder="36 37"
-							inputmode="numeric"
-							autocomplete="off"
-							aria-label={m.visits_teeth_row({ row: index + 1 })}
-							aria-invalid={!!form.error(`acts.${index}.teeth`)}
-							onkeydown={(event) => onRowEnter(event, 'acts', index, 'teeth')}
-						/>
-						{#if form.error(`acts.${index}.teeth`)}
-							<p class="mt-1 text-xs text-destructive">{form.error(`acts.${index}.teeth`)}</p>
+		<Card.Content class="space-y-3">
+			<ol class="space-y-2">
+				{#each v.acts as row, index (row)}
+					{@const filled = !!row.act.trim()}
+					{@const error = form.error(`acts.${index}.act`) ?? form.error(`acts.${index}.teeth`)}
+					<li class="group flex items-start gap-2">
+						<span
+							class={cn(
+								'mt-1.5 grid size-6 shrink-0 place-items-center rounded-full text-xs font-medium',
+								filled ? 'bg-primary/15 text-primary-strong' : 'text-muted-foreground',
+							)}
+							aria-hidden="true"
+						>
+							{#if filled}{index + 1}{:else}<Plus class="size-4" />{/if}
+						</span>
+						<div class="min-w-0 flex-1">
+							<div class="flex items-center gap-2">
+								{#if row.teeth}
+									<span
+										class="shrink-0 rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground"
+										title={m.visits_teeth()}>{formatTeeth(row.teeth.replaceAll(' ', ','))}</span
+									>
+								{/if}
+								<div class="min-w-0 flex-1">
+									<AutocompleteInput
+										data-field="acts.{index}.act"
+										bind:value={row.act}
+										suggest={actSuggestions}
+										onpick={(suggestion) => pickAct(index, suggestion)}
+										oninput={ensureTrailingAct}
+										placeholder={index === 0 ? m.visits_act_placeholder() : m.visits_act_more_placeholder()}
+										aria-label={m.visits_act_row({ row: index + 1 })}
+										aria-invalid={!!error}
+										class={cn(!filled && index > 0 && 'border-dashed shadow-none')}
+										onkeydown={(event) => onActKeydown(event, index)}
+									/>
+								</div>
+							</div>
+							{#if error}<p class="mt-1 text-xs text-destructive">{error}</p>{/if}
+						</div>
+						{#if filled}
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon"
+								tabindex={-1}
+								class="text-muted-foreground opacity-60 group-hover:opacity-100"
+								aria-label={m.visits_remove_row()}
+								onclick={() => removeAct(index)}
+							>
+								<X />
+							</Button>
+						{:else}
+							<span class="size-9 shrink-0"></span>
 						{/if}
-					</div>
-					<div>
-						<AutocompleteInput
-							data-field="acts.{index}.act"
-							bind:value={row.act}
-							suggest={actSuggestions}
-							onpick={(suggestion) => pickAct(index, suggestion)}
-							placeholder={m.visits_act_placeholder()}
-							aria-label={m.visits_act_row({ row: index + 1 })}
-							aria-invalid={!!form.error(`acts.${index}.act`)}
-							onkeydown={(event) => onRowEnter(event, 'acts', index, 'act')}
-						/>
-						{#if form.error(`acts.${index}.act`)}
-							<p class="mt-1 text-xs text-destructive">{form.error(`acts.${index}.act`)}</p>
-						{/if}
-					</div>
-					<Button
-						type="button"
-						variant="ghost"
-						size="icon"
-						tabindex={-1}
-						aria-label={m.visits_remove_row()}
-						onclick={() => removeAct(index)}
-					>
-						<X />
-					</Button>
-				</div>
-			{/each}
+					</li>
+				{/each}
+			</ol>
 			{#if form.error('acts')}<p class="text-sm text-destructive">{form.error('acts')}</p>{/if}
-			<div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-				<Button type="button" variant="outline" size="sm" onclick={addAct}><Plus />{m.visits_add_act()}</Button>
-				<p class="text-xs text-muted-foreground">{m.visits_rows_hint()}</p>
+
+			{#if frequentActs.length}
+				<div class="flex flex-wrap items-center gap-1.5 ps-8" role="group" aria-labelledby="frequent-acts">
+					<span id="frequent-acts" class="me-1 text-xs text-muted-foreground">{m.visits_frequent()}</span>
+					{#each frequentActs as act (act.id)}
+						<button
+							type="button"
+							class="rounded-full border bg-background px-2.5 py-0.5 text-xs transition-colors outline-none hover:border-primary hover:bg-primary/5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+							onclick={() => addFrequent(act.label)}
+						>
+							{act.label}
+						</button>
+					{/each}
+				</div>
+			{/if}
+
+			<div class="ps-8">
+				{#if showNotes}
+					<Label for="visit-notes" class="mb-1.5 text-sm font-normal text-muted-foreground">{m.visits_notes()}</Label>
+					<Textarea
+						id="visit-notes"
+						rows={2}
+						bind:value={v.notes}
+						aria-invalid={!!form.error('notes')}
+						onfocusout={() => (showNotes = !!v.notes.trim())}
+					/>
+				{:else}
+					<button
+						type="button"
+						class="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+						onclick={async () => {
+							showNotes = true;
+							await tick();
+							document.getElementById('visit-notes')?.focus();
+						}}
+					>
+						<NotebookPen class="size-4" />{m.visits_add_note()}
+					</button>
+				{/if}
 			</div>
-			<details class="pt-2" open={!!v.notes}>
-				<summary class="cursor-pointer text-sm text-muted-foreground select-none">{m.visits_notes()}</summary>
-				<Textarea
-					class="mt-2"
-					rows={2}
-					bind:value={v.notes}
-					aria-label={m.visits_notes()}
-					aria-invalid={!!form.error('notes')}
-				/>
-			</details>
 		</Card.Content>
 	</Card.Root>
 
 	<!-- 2. Prescription -->
-	<Card.Root class={cn(!v.hasPrescription && 'py-4')}>
-		<Card.Header class={cn(!v.hasPrescription && 'gap-0')}>
-			<Card.Title class="flex items-center gap-2">
-				<Pill class="size-5" />
-				<Label for="has-prescription" class="cursor-pointer text-base">{m.visits_prescription_title()}</Label>
-			</Card.Title>
-			<Card.Action>
-				<Switch id="has-prescription" checked={v.hasPrescription} onCheckedChange={togglePrescription} />
-			</Card.Action>
-		</Card.Header>
-		{#if v.hasPrescription}
+	{#if v.hasPrescription}
+		<Card.Root class="gap-4">
+			<Card.Header>
+				<Card.Title class="flex items-center gap-2"><Pill class="size-5" />{m.visits_prescription_title()}</Card.Title>
+				<Card.Action>
+					<Button type="button" variant="ghost" size="sm" onclick={() => setPrescription(false)}>
+						<X />{m.visits_remove_section()}
+					</Button>
+				</Card.Action>
+			</Card.Header>
 			<Card.Content class="space-y-2">
+				{#if prescriptionEmpty && catalog.kits.length}
+					<div class="flex flex-wrap items-center gap-1.5 pb-1">
+						<span class="me-1 text-xs text-muted-foreground">{m.visits_kits()}</span>
+						{#each catalog.kits as kit (kit.id)}
+							<button
+								type="button"
+								class="rounded-full border bg-background px-2.5 py-0.5 text-xs transition-colors outline-none hover:border-primary hover:bg-primary/5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+								title={kit.items.map((item) => item.medicine).join(' · ')}
+								onclick={() => applyKit(kit.id)}
+							>
+								{kit.name}
+							</button>
+						{/each}
+					</div>
+				{/if}
 				<div
 					class="hidden grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)_2.25rem] gap-2 px-1 text-xs font-medium text-muted-foreground md:grid"
 				>
@@ -344,7 +457,7 @@
 								placeholder={m.visits_medicine_placeholder()}
 								aria-label={m.visits_medicine_row({ row: index + 1 })}
 								aria-invalid={!!form.error(`items.${index}.medicine`)}
-								onkeydown={(event) => onRowEnter(event, 'items', index, 'medicine')}
+								onkeydown={(event) => onItemEnter(event, index, 'medicine')}
 							/>
 							{#if form.error(`items.${index}.medicine`)}
 								<p class="mt-1 text-xs text-destructive">{form.error(`items.${index}.medicine`)}</p>
@@ -358,7 +471,7 @@
 							autocomplete="off"
 							aria-label={m.visits_dosage_row({ row: index + 1 })}
 							aria-invalid={!!form.error(`items.${index}.dosage`)}
-							onkeydown={(event) => onRowEnter(event, 'items', index, 'dosage')}
+							onkeydown={(event) => onItemEnter(event, index, 'dosage')}
 						/>
 						<Input
 							data-field="items.{index}.duration"
@@ -368,14 +481,14 @@
 							autocomplete="off"
 							aria-label={m.visits_duration_row({ row: index + 1 })}
 							aria-invalid={!!form.error(`items.${index}.duration`)}
-							onkeydown={(event) => onRowEnter(event, 'items', index, 'duration')}
+							onkeydown={(event) => onItemEnter(event, index, 'duration')}
 						/>
 						<Button
 							type="button"
 							variant="ghost"
 							size="icon"
 							tabindex={-1}
-							class="col-start-2 row-start-1 md:col-start-auto md:row-start-auto"
+							class="col-start-2 row-start-1 text-muted-foreground md:col-start-auto md:row-start-auto"
 							aria-label={m.visits_remove_row()}
 							onclick={() => removeItem(index)}
 						>
@@ -384,32 +497,32 @@
 					</div>
 				{/each}
 				{#if form.error('items')}<p class="text-sm text-destructive">{form.error('items')}</p>{/if}
-				<Button type="button" variant="outline" size="sm" onclick={addItem}><Plus />{m.visits_add_item()}</Button>
+				<Button type="button" variant="ghost" size="sm" class="text-muted-foreground" onclick={addItem}>
+					<Plus />{m.visits_add_item()}
+				</Button>
 			</Card.Content>
-		{/if}
-	</Card.Root>
+		</Card.Root>
+	{/if}
 
 	<!-- 3. Next appointment -->
-	<Card.Root class={cn(!v.hasNext && !bookedAppointment && 'py-4')}>
-		<Card.Header class={cn(!v.hasNext && !bookedAppointment && 'gap-0')}>
-			<Card.Title class="flex items-center gap-2">
-				<CalendarPlus class="size-5" />
-				<Label for="has-next" class="cursor-pointer text-base">{m.visits_next_title()}</Label>
-			</Card.Title>
-			{#if !bookedAppointment}
+	{#if bookedAppointment}
+		<div class="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 text-sm">
+			<CalendarPlus class="size-5 text-primary-strong" />
+			<p>
+				{m.visits_next_booked({ when: formatDateTime(bookedAppointment.startsAt) })}
+				{#if bookedAppointment.reason}— {bookedAppointment.reason}{/if}
+			</p>
+		</div>
+	{:else if v.hasNext}
+		<Card.Root class="gap-4">
+			<Card.Header>
+				<Card.Title class="flex items-center gap-2"><CalendarPlus class="size-5" />{m.visits_next_title()}</Card.Title>
 				<Card.Action>
-					<Switch id="has-next" checked={v.hasNext} onCheckedChange={toggleNext} />
+					<Button type="button" variant="ghost" size="sm" onclick={() => setNext(false)}>
+						<X />{m.visits_remove_section()}
+					</Button>
 				</Card.Action>
-			{/if}
-		</Card.Header>
-		{#if bookedAppointment}
-			<Card.Content>
-				<p class="text-sm">
-					{m.visits_next_booked({ when: formatDateTime(bookedAppointment.startsAt) })}
-					{#if bookedAppointment.reason}— {bookedAppointment.reason}{/if}
-				</p>
-			</Card.Content>
-		{:else if v.hasNext}
+			</Card.Header>
 			<Card.Content class="space-y-4">
 				<div class="flex flex-wrap gap-2">
 					{#each QUICK_PICKS as pick (pick)}
@@ -474,13 +587,43 @@
 					{/each}
 				</div>
 			</Card.Content>
-		{/if}
-	</Card.Root>
+		</Card.Root>
+	{/if}
+
+	<!-- What else this session can include, one click to add. -->
+	{#if !v.hasPrescription || (!v.hasNext && !bookedAppointment)}
+		<div class="grid gap-3 sm:grid-cols-2">
+			{#if !v.hasPrescription}
+				<button type="button" class={addButton} onclick={() => setPrescription(true)}>
+					<span
+						class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary-strong group-hover:bg-primary/20"
+					>
+						<Pill class="size-5" />
+					</span>
+					<span class="min-w-0">
+						<span class="block text-sm font-medium">{m.visits_add_prescription()}</span>
+						<span class="block truncate text-xs text-muted-foreground">{m.visits_add_prescription_hint()}</span>
+					</span>
+				</button>
+			{/if}
+			{#if !v.hasNext && !bookedAppointment}
+				<button type="button" class={addButton} onclick={() => setNext(true)}>
+					<span
+						class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary-strong group-hover:bg-primary/20"
+					>
+						<CalendarPlus class="size-5" />
+					</span>
+					<span class="min-w-0">
+						<span class="block text-sm font-medium">{m.visits_add_next()}</span>
+						<span class="block truncate text-xs text-muted-foreground">{m.visits_add_next_hint()}</span>
+					</span>
+				</button>
+			{/if}
+		</div>
+	{/if}
 
 	<!-- Always within reach. -->
-	<div
-		class="sticky bottom-0 z-20 -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6 lg:-mx-8 lg:px-8"
-	>
+	<div class="sticky bottom-0 z-20 border-t bg-background/95 py-3 backdrop-blur">
 		<div class="flex flex-wrap items-center justify-end gap-2">
 			<Button variant="ghost" href={cancelHref}>{m.common_cancel()}</Button>
 			<Button type="submit" variant={v.hasPrescription ? 'outline' : 'default'} disabled={form.submitting}>

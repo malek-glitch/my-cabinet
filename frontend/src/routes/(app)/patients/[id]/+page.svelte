@@ -332,15 +332,18 @@
 			</Card.Content>
 		</Card.Root>
 
-		<Card.Root class="gap-3">
-			<Card.Header>
-				<Card.Title class="text-base">{m.patients_teeth_title()}</Card.Title>
-				<Card.Description>{counts.size ? m.patients_teeth_hint() : m.patients_teeth_none()}</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				<TeethChart {counts} bind:selected={selectedTooth} />
-			</Card.Content>
-		</Card.Root>
+		<!-- Only for sessions recorded when the editor still asked for teeth. -->
+		{#if counts.size}
+			<Card.Root class="gap-3">
+				<Card.Header>
+					<Card.Title class="text-base">{m.patients_teeth_title()}</Card.Title>
+					<Card.Description>{m.patients_teeth_hint()}</Card.Description>
+				</Card.Header>
+				<Card.Content>
+					<TeethChart {counts} bind:selected={selectedTooth} />
+				</Card.Content>
+			</Card.Root>
+		{/if}
 
 		{#if lastPrescription?.prescription}
 			<Card.Root class="gap-3">

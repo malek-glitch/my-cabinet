@@ -11,7 +11,7 @@ and careful with medical data.
   - search as you type, ignoring accents and case, or by phone number;
   - patients are archived instead of deleted.
 - **Sessions:** one screen records the whole session, saved in one go:
-  - what was done, one line per act, with FDI tooth numbers (`36 37`);
+  - what was done, one act per line, with the most frequent acts one click away;
   - an optional prescription (medicine, dosage, duration);
   - an optional next appointment (+1 week, +2 weeks, +1 month…).
 - **Autocomplete and shortcuts:**

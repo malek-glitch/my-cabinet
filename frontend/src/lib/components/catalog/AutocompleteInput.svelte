@@ -21,6 +21,7 @@
 		suggest,
 		onpick,
 		onkeydown,
+		oninput,
 		class: className,
 		...rest
 	}: Omit<HTMLInputAttributes, 'value' | 'type' | 'files'> & {
@@ -97,7 +98,10 @@
 		aria-expanded={open}
 		aria-controls={listId}
 		aria-activedescendant={open && active >= 0 ? `${listId}-${active}` : undefined}
-		oninput={() => (typed = true)}
+		oninput={(event) => {
+			typed = true;
+			oninput?.(event);
+		}}
 		onfocus={() => (focused = true)}
 		onblur={() => {
 			focused = false;

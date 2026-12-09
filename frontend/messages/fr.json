@@ -204,14 +204,12 @@
 	"visits_date": "Date",
 	"visits_acts_title": "Interventions",
 	"visits_teeth": "Dents",
-	"visits_act": "Acte",
-	"visits_teeth_row": "Dents, ligne {row}",
 	"visits_act_row": "Acte, ligne {row}",
 	"visits_act_placeholder": "Ce qui a été fait…",
 	"visits_add_act": "Ajouter un acte",
 	"visits_remove_row": "Supprimer la ligne",
-	"visits_rows_hint": "Entrée : champ suivant. Tab ou Entrée valide une suggestion ; tapez un raccourci (det, amox…) puis Tab.",
-	"visits_notes": "Notes (facultatif)",
+	"visits_rows_hint": "Un acte par ligne. Entrée passe à la ligne suivante ; tapez un raccourci (det, ext…) puis Tab.",
+	"visits_notes": "Note",
 	"visits_prescription_title": "Ordonnance",
 	"visits_medicine": "Médicament",
 	"visits_dosage": "Posologie",
@@ -509,7 +507,6 @@
 	"patients_first_visit": "Commencer la première séance",
 	"patients_teeth_title": "Dents traitées",
 	"patients_teeth_hint": "Cliquez sur une dent pour ne voir que ses séances.",
-	"patients_teeth_none": "Aucune dent traitée pour l'instant.",
 	"patients_tooth_title": [
 		{
 			"declarations": [
@@ -579,5 +576,16 @@
 	"idle_lock_saved": "Verrouillage automatique enregistré",
 	"idle_lock_subtitle": "L'écran se verrouille après ce temps sans activité, pour qu'un dossier ne reste pas affiché quand vous vous absentez.",
 	"idle_lock_title": "Verrouillage automatique",
-	"settings_activity": "Journal d'activité"
+	"settings_activity": "Journal d'activité",
+	"visits_act_more_placeholder": "Autre acte…",
+	"visits_back": "Dossier du patient",
+	"visits_date_label": "Séance du",
+	"visits_frequent": "Fréquents :",
+	"visits_kits": "Kits :",
+	"visits_add_prescription": "Ajouter une ordonnance",
+	"visits_add_prescription_hint": "Médicaments ou kit, puis impression",
+	"visits_add_next": "Prévoir le prochain rendez-vous",
+	"visits_add_next_hint": "Dans 1 semaine, 2 semaines, 1 mois…",
+	"visits_remove_section": "Retirer",
+	"visits_add_note": "Ajouter une note"
 }

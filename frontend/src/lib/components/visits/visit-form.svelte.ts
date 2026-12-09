@@ -3,12 +3,12 @@ import { ApiError, errorMessage, fieldErrorMessage } from '$lib/api/errors';
 import type { components } from '$lib/api/schema';
 import { isFutureLocal, isoDateFromToday } from '$lib/i18n/format';
 import { m } from '$lib/paraglide/messages';
-import { normalizeTeeth } from './teeth';
 
 export type Visit = components['schemas']['VisitResponse'];
 export type VisitRequest = components['schemas']['VisitRequest'];
 
 export interface ActRow {
+	/** Only on sessions recorded when the editor still asked for teeth: kept as they were. */
 	teeth: string;
 	act: string;
 }
@@ -41,7 +41,7 @@ const schema = z
 		acts: z
 			.array(
 				z.object({
-					teeth: text(60).refine((v) => normalizeTeeth(v) !== null, { error: () => m.validation_teeth() }),
+					teeth: z.string(),
 					act: requiredText(300),
 				}),
 			)
@@ -65,7 +65,7 @@ const schema = z
 		}
 	});
 
-const isBlankAct = (row: ActRow) => !row.teeth.trim() && !row.act.trim();
+const isBlankAct = (row: ActRow) => !row.act.trim();
 const isBlankItem = (row: ItemRow) => !row.medicine.trim() && !row.dosage.trim() && !row.duration.trim();
 
 function clean(values: VisitFormValues): VisitFormValues {
