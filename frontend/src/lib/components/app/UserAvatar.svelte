@@ -18,5 +18,5 @@
 	{#if src}
 		<Avatar.Image {src} alt={name} />
 	{/if}
-	<Avatar.Fallback class="text-xs font-medium">{initials}</Avatar.Fallback>
+	<Avatar.Fallback class="bg-secondary text-xs font-medium text-secondary-foreground">{initials}</Avatar.Fallback>
 </Avatar.Root>

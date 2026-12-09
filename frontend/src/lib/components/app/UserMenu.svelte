@@ -32,7 +32,7 @@
 							<UserAvatar name={user.fullName} class="rounded-lg" />
 							<span class="grid flex-1 text-start text-sm leading-tight">
 								<span class="truncate font-medium">{user.fullName}</span>
-								<span class="truncate text-xs text-muted-foreground">{user.email}</span>
+								<span class="truncate text-xs text-sidebar-foreground/70">{user.email}</span>
 							</span>
 							<ChevronsUpDown class="ms-auto size-4" />
 						</Sidebar.MenuButton>

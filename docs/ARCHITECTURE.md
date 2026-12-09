@@ -91,7 +91,7 @@ src/routes/
 ```
 
 - **Session editor** (`lib/components/visits/`): one form for acts, prescription and next
-  appointment.
+  appointment. On wide screens the acts are on the left, prescription and appointment on the right.
   - Acts are one field per line, with an empty line always at the end. Enter moves down,
     Backspace on an empty line moves up, and the six most used acts are chips.
   - The prescription and the next appointment open from "add" buttons. A prescription starts

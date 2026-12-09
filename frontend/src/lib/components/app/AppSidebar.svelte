@@ -34,7 +34,11 @@
 					<Sidebar.Menu>
 						{#each group.items as item (item.href)}
 							<Sidebar.MenuItem>
-								<Sidebar.MenuButton isActive={isActive(item.href, item.exact)} tooltipContent={item.label()}>
+								<Sidebar.MenuButton
+									isActive={isActive(item.href, item.exact)}
+									tooltipContent={item.label()}
+									class="data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:shadow-sm data-[active=true]:hover:bg-sidebar-primary data-[active=true]:hover:text-sidebar-primary-foreground"
+								>
 									{#snippet child({ props })}
 										<a href={item.href} {...props}>
 											<item.icon />

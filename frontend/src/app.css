@@ -11,8 +11,9 @@
  */
 :root {
 	/* Brand: rgb(59, 170, 245). Too light for white text (2.5:1), so buttons get navy text (6.9:1);
-	   blue *text* on white uses --primary-strong (5.9:1). Neutrals carry a faint blue tint. */
-	--background: oklch(1 0 0);
+	   blue *text* on white uses --primary-strong (5.9:1). The page is a pale blue so white cards
+	   stand out, and the sidebar is a deep shade of the brand blue. */
+	--background: oklch(0.965 0.018 240);
 	--foreground: oklch(0.18 0.02 245);
 	--card: oklch(1 0 0);
 	--card-foreground: oklch(0.18 0.02 245);
@@ -21,15 +22,15 @@
 	--primary: oklch(0.709 0.147 242.9);
 	--primary-foreground: oklch(0.21 0.04 245);
 	--primary-strong: oklch(0.5 0.13 243);
-	--secondary: oklch(0.965 0.015 243);
+	--secondary: oklch(0.94 0.03 240);
 	--secondary-foreground: oklch(0.25 0.05 245);
-	--muted: oklch(0.97 0.008 243);
-	--muted-foreground: oklch(0.52 0.03 245);
-	--accent: oklch(0.95 0.03 243);
+	--muted: oklch(0.955 0.02 240);
+	--muted-foreground: oklch(0.5 0.035 245);
+	--accent: oklch(0.93 0.045 240);
 	--accent-foreground: oklch(0.28 0.07 245);
 	--destructive: oklch(0.577 0.245 27.325);
-	--border: oklch(0.92 0.012 243);
-	--input: oklch(0.9 0.015 243);
+	--border: oklch(0.9 0.028 240);
+	--input: oklch(0.87 0.035 240);
 	--ring: oklch(0.709 0.147 242.9);
 	--chart-1: oklch(0.709 0.147 242.9);
 	--chart-2: oklch(0.6 0.13 243);
@@ -37,14 +38,15 @@
 	--chart-4: oklch(0.82 0.09 243);
 	--chart-5: oklch(0.4 0.1 245);
 	--radius: 0.625rem;
-	--sidebar: oklch(0.98 0.008 243);
-	--sidebar-foreground: oklch(0.18 0.02 245);
-	--sidebar-primary: oklch(0.709 0.147 242.9);
-	--sidebar-primary-foreground: oklch(0.21 0.04 245);
-	--sidebar-accent: oklch(0.94 0.035 243);
-	--sidebar-accent-foreground: oklch(0.25 0.06 245);
-	--sidebar-border: oklch(0.92 0.012 243);
-	--sidebar-ring: oklch(0.709 0.147 242.9);
+	/* Deep brand blue; the active page is a white pill (8:1 for its blue text). */
+	--sidebar: oklch(0.44 0.12 246);
+	--sidebar-foreground: oklch(0.97 0.012 240);
+	--sidebar-primary: oklch(1 0 0);
+	--sidebar-primary-foreground: oklch(0.42 0.13 246);
+	--sidebar-accent: oklch(0.51 0.125 245);
+	--sidebar-accent-foreground: oklch(1 0 0);
+	--sidebar-border: oklch(1 0 0 / 14%);
+	--sidebar-ring: oklch(0.85 0.08 240);
 }
 
 .dark {
